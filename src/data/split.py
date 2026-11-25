@@ -9,8 +9,6 @@ from bisect import bisect_right
 from collections import Counter
 from pathlib import Path
 
-from sklearn.model_selection import train_test_split
-
 from src.data.archive import DATASET_VERSION
 from src.data.audit import LABEL_COLUMNS
 from src.data.paths import PROJECT_ROOT
@@ -50,6 +48,8 @@ def age_band(age):
 
 
 def make_splits(records):
+    from sklearn.model_selection import train_test_split
+
     ids = [row["id"] for row in records]
     strata = [age_band(row["boneage"]) * 2 + int(row["male"]) for row in records]
     train, holdout, _, holdout_strata = train_test_split(
@@ -62,6 +62,26 @@ def make_splits(records):
     assigned = [image_id for split_ids in splits.values() for image_id in split_ids]
     if len(assigned) != len(set(assigned)) or set(assigned) != set(ids):
         raise ValueError("Split IDs must be disjoint and cover the verified manifest.")
+    return splits
+
+
+def load_split_ids(path=SPLIT_PATH):
+    """Load the frozen IDs with a separate list for each split."""
+    splits = {name: [] for name in SPLIT_NAMES}
+    seen = set()
+    with path.open(encoding="utf-8", newline="") as source:
+        rows = csv.DictReader(source)
+        if rows.fieldnames != ["id", "split"]:
+            raise ValueError(f"Unexpected split CSV columns in {path}.")
+        for row in rows:
+            image_id = int(row["id"])
+            split = row["split"]
+            if split not in splits or image_id in seen:
+                raise ValueError(f"Invalid split or repeated image ID {image_id} in {path}.")
+            splits[split].append(image_id)
+            seen.add(image_id)
+    if not all(splits.values()):
+        raise ValueError(f"Every split must have at least one image ID in {path}.")
     return splits
 
 

@@ -162,7 +162,7 @@ assert {"id", "boneage", "male"} <= set(labels.columns)
 print("Kaggle OK | 12611 Zeilen")
 ```
 
-`data/` enthält lokale Daten. Trainings- und Testläufe verwenden die versionierten IDs aus der [festen Datenaufteilung](DATASET_SPLIT.md).
+`data/` enthält lokale Daten. Trainings- und Testläufe verwenden die versionierten IDs aus der [festen Datenaufteilung](DATASET_SPLIT.md). Ein [CPU-Batchtest](DATA_PIPELINE.md#geprüfter-cpu-batch) prüft die beiden Eingabeformate.
 
 ## Codex-Arbeitskopie wiederherstellen
 
