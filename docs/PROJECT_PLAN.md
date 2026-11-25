@@ -12,9 +12,27 @@ Der Projektplan hält die vereinbarten Ziele und den angelegten Backlog fest. Da
 
 Wie gut können ein eigenes CNN und ein vortrainiertes ResNet18 das Knochenalter aus Handröntgenbildern schätzen? Der Vergleich verwendet einen konstanten Median aus den Trainingslabels als Referenz und dieselben gespeicherten Splits für alle Modelle. Die Hauptmetrik ist der mittlere absolute Fehler (MAE) in Monaten. RMSE ergänzt den Vergleich.
 
-Der erste ResNet18-Vergleich verwendet einen eingefrorenen ImageNet-Backbone mit Regressionskopf. Eine kontrollierte Parameterstudie prüft mindestens eine Änderung anhand der Validierung. Fine-Tuning und Explainability sind optionale Vertiefungen. Checkpoints und Kandidaten werden vor der abschliessenden Testevaluation aus der Validierung ausgewählt.
+Das bestehende Modell für die Bewertung ist ImageNet-ResNet18 mit Regressionskopf. Der erste Vergleich verwendet einen eingefrorenen Backbone. Der Trainingsmedian dient als zusätzliche Referenz. Die Parameterstudie prüft auf der Validierung zwei einzeln variierte Faktoren mit gemeinsamer Referenz, beispielsweise Lernrate und Batchgrösse. Fine-Tuning und Explainability sind optionale Vertiefungen. Checkpoints und Kandidaten werden vor der abschliessenden Testevaluation aus der Validierung ausgewählt.
 
-Der Datenzugriff ist für die Trainings-CSV des Kaggle-Datensatzes `kmader/rsna-bone-age/versions/2` verifiziert. Die Datei enthält 12'611 Labelzeilen. Der vollständige PNG-Abgleich und die endgültigen Splits werden in den Datenaufgaben belegt. [Setup-Guide](SETUP_GUIDE.md) · [Datensatz](https://www.kaggle.com/datasets/kmader/rsna-bone-age)
+Für `kmader/rsna-bone-age/versions/2` wurden 12'611 eindeutige Bild-Label-Paare im Trainingsbestand vollständig geprüft. Der Datenbericht dokumentiert den CSV-PNG-Abgleich, die Ausschlussregeln und die Dekodierung. [Datenprüfung](DATASET_AUDIT.md) · [Setup-Guide](SETUP_GUIDE.md) · [Datensatz](https://www.kaggle.com/datasets/kmader/rsna-bone-age)
+
+## Nachweise für das FHNW-Bewertungsraster
+
+Das Bewertungsraster für Deep Learning HS 2026 umfasst **100 reguläre Punkte** und **5 optionale Bonuspunkte**. Für die Regression stellen Altersintervalle die Verteilung dar, die das Raster als Klassenverteilung bezeichnet. Die Fehleranalyse verwendet vorzeichenbehaftete Abweichungen in Monaten. Der Bericht verlinkt pro Kriterium die passende Grafik, Tabelle oder Code-Stelle. [Bericht](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/22) · [Abgabereview](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/24)
+
+| Kriterium | Punkte | Geplanter Nachweis | Issues |
+| --- | --- | --- | --- |
+| Datensatzanalyse | 15 | Altersverteilung und Altersintervalle visualisieren, Untergruppen zählen und Imbalancen mit ihren Folgen für die Regression diskutieren | [#4](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/4), [#5](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/5) |
+| Datenaufbereitung und Splitting | 10 | Split-Anteile, Seed und Alters-Strata begründen, Untergruppen je Split ausweisen und auf Überschneidungen prüfen | [#6](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/6), [#7](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/7) |
+| Wahl und Begründung der Metriken | 10 | MAE in Monaten als direkt interpretierbare Hauptmetrik begründen und RMSE zur stärkeren Gewichtung grosser Fehler ergänzen | [#9](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/9), [#18](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/18) |
+| Data Augmentation | 10 | Anatomisch plausible Transformationen begründen, in Code umsetzen und anhand von Vorher-nachher-Beispielen prüfen | [#8](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/8) |
+| Lossfunktion | 5 | Regressionsloss und seine Gewichtung grosser Fehler für das gemeinsame Versuchsdesign begründen | [#10](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/10) |
+| Bestehendes Modell | 10 | Einsatz von ImageNet-ResNet18, Übertragbarkeit auf Röntgenbilder und den zunächst eingefrorenen Backbone begründen | [#12](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/12) |
+| Eigenes Modelldesign | 15 | CNN mit Architekturübersicht, Tensorformen, Parameterzahl und nachvollziehbaren Designentscheidungen dokumentieren | [#11](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/11) |
+| Performanceanalyse und Vergleich | 10 | Beide Netze mit der Median-Referenz anhand von MAE und RMSE vergleichen und die Trainingskurven interpretieren | [#14](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/14), [#17](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/17), [#18](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/18) |
+| Parameterstudien und Experimente | 10 | Zwei kontrollierte Variationen mit gemeinsamer Referenz und jeweils einem veränderten Faktor auswerten | [#15](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/15) |
+| Fehleranalyse | 5 | Auffällige positive und negative Residuen mit konkreten Bildern und plausiblen Ursachen diskutieren | [#19](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/19), [#20](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/20) |
+| Explainability | 5 Bonus | Optional Grad-CAM oder Saliency mit Beispielen, Reproduktionsangaben und methodischen Grenzen | [#21](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/21) |
 
 ## Meilensteine
 

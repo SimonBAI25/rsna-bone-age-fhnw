@@ -145,7 +145,7 @@ RSNA_DATA_DIR='data/rsna' .venv/bin/python -m src.data.paths
 
 ## Kaggle-Datenzugriff prüfen
 
-Der Abruf der öffentlichen Trainings-CSV aus Version 2 wurde in Windows und Codex bestätigt. Die Datei enthält **12'611 Labelzeilen** und die Spalten `id`, `boneage` und `male`. Der Abgleich mit dem vollständigen PNG-Bestand ist als eigene Aufgabe geplant. [Kaggle-Datensatz](https://www.kaggle.com/datasets/kmader/rsna-bone-age) · [Datenprüfung](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/4)
+Der Abruf der öffentlichen Trainings-CSV aus Version 2 wurde in Windows und Codex bestätigt. Die Datei enthält **12'611 Labelzeilen** und die Spalten `id`, `boneage` und `male`. Die Inhaltsprüfung aller zugehörigen PNGs ist im Datenbericht dokumentiert. [Kaggle-Datensatz](https://www.kaggle.com/datasets/kmader/rsna-bone-age) · [Datenprüfung](DATASET_AUDIT.md)
 
 ```python
 import kagglehub

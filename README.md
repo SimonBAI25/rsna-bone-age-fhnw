@@ -7,6 +7,7 @@ Wir untersuchen, wie gut Handröntgenbilder zur Schätzung des Knochenalters in 
 - [Setup-Guide](docs/SETUP_GUIDE.md) für Windows, Codex und die geprüfte Colab-GPU-Laufzeit
 - [Projektplan](docs/PROJECT_PLAN.md) mit Meilensteinen, Issues und Abhängigkeiten
 - [Arbeitsregeln](AGENTS.md) für die Zusammenarbeit und Codex
+- [Datenprüfung](docs/DATASET_AUDIT.md) für den CSV-PNG-Abgleich und seine Reproduktion
 - [Privates Kanban-Board](https://github.com/users/SimonBAI25/projects/3/views/2) für den aktuellen Status
 - [Kaggle-Datensatz](https://www.kaggle.com/datasets/kmader/rsna-bone-age) für die PNG-Bilder und Labels aus Version 2
 
