@@ -11,10 +11,12 @@ FHNW · BSc Business Artificial Intelligence · Deep Learning · Herbstsemester 
 | VS Code | `1.147.0` (x64) |
 | Git | `2.45.1.windows.1` |
 | GitHub CLI | `2.105.0` |
-| Python | `python` startet mit `3.15.2`. Der Launcher `py -0` listet zusätzlich Python `3.11` (64 Bit). Der direkte Aufruf von Python 3.11 steht noch aus. |
-| GPU | Intel Arc Graphics, Treiber `32.0.101.5768`. Die Eignung für PyTorch-Training wird in der GPU-Phase geprüft. |
+| Python | Python `3.11.9` in der Projekt-`.venv`, mit `pip 24.0` |
+| GPU | Intel Arc Graphics, Treiber `32.0.101.5768`. Die lokale PyTorch-Installation verwendet die CPU. |
 
 Der lokale Git-Test in VS Code zeigte dieselbe neue Datei im integrierten Terminal (`git status --short`) und in der Quellcodeverwaltung. Beim Windows-Klon wurden der in VS Code geöffnete Projektordner und die erwartete `origin`-Adresse durch die Rückmeldung aus Windows bestätigt.
+
+Der Interpreter aus `.venv` meldete Python `3.11.9` und `sys.prefix != sys.base_prefix`. In dieser Umgebung liessen sich `torch`, `torchvision`, `pandas`, `matplotlib` und `scikit-learn` importieren. Ein im lokalen Jupyter-Editor ausgeführter Tensor-Test bestätigte PyTorch `2.15.0+cpu` in derselben `.venv`.
 
 ## Codex-Arbeitsumgebung
 
@@ -29,12 +31,36 @@ Codex verwendet eine separate Arbeitskopie unter `/workspace/work/rsna-bone-age-
 
 Codex hat im Projektordner eine temporäre Datei geschrieben, ihren Inhalt gelesen und die Datei anschliessend entfernt. Die Versionsabfrage der Codex CLI lief trotz einer Warnung zu PATH-Aliassen auf dem schreibgeschützten Dateisystem.
 
+Die Codex-`.venv` verwendet Python `3.12.14`. Geprüft wurden CPU-Tensorrechnung und Bildgrössenänderung, CSV-Lesen, MAE-Berechnung, PNG-Rendering sowie eine tatsächlich ausgeführte Jupyter-Zelle. `pip check` meldete konsistente Paketabhängigkeiten.
+
+## Colab-GPU-Laufzeit
+
+| Bereich | Geprüfter Stand |
+| --- | --- |
+| GPU | NVIDIA Tesla T4 |
+| NVIDIA-Treiber | `580.82.07` |
+| PyTorch | `2.14.1+cu130` |
+| CUDA-Build | `13.0` |
+| Funktionstest | Tensor auf `cuda` angelegt, Quadratsumme geprüft und `CUDA OK` für `Tesla T4` erhalten |
+
+Für eine neue Colab-Sitzung **Laufzeit → Laufzeittyp ändern → Hardwarebeschleuniger → T4 GPU** wählen und verbinden. Die Colab-Laufzeit bringt ihr eigenes CUDA-fähiges PyTorch mit. Bei einem Lauf die angezeigten Versionen und das tatsächlich zugeteilte Gerät protokollieren. [Colab-Dokumentation](https://research.google.com/colaboratory/faq.html)
+
+```python
+import torch
+
+values = torch.tensor([1, 2, 3], device="cuda")
+assert values.square().sum().item() == 14
+print("CUDA OK |", torch.cuda.get_device_name(0))
+```
+
 ## Verifizierte GitHub-Zugriffe
 
 - Der Eigentümer `SimonBAI25` hat das Repository mit `gh repo create SimonBAI25/rsna-bone-age-fhnw --private` unter Windows erstellt. GitHub hat die private Sichtbarkeit bestätigt. [Repository](https://github.com/SimonBAI25/rsna-bone-age-fhnw)
 - `gh auth status --hostname github.com` bestätigte unter Windows das aktive Konto `SimonBAI25`. Die Freigabe erfolgte im GitHub-Browserdialog.
 - GitHub hat das Anlegen über die Codex-Integration mit HTTP `403` abgelehnt. Codex konnte danach das bestehende Repository über GitHub abrufen und klonen.
-- `git push --dry-run` war aus Codex erfolgreich. Der erste reguläre Push mit diesem Guide dient als Schreibtest. Der Vergleich von `git rev-parse HEAD` mit `git ls-remote --heads origin main` prüft, ob derselbe Commit auf GitHub liegt.
+- Codex hat den ersten regulären Commit `af0344e` gepusht und den Hash auf `origin/main` geprüft. Issues, Meilensteine, Prioritätslabels und native Issue-Abhängigkeiten wurden aus Codex angelegt und zurückgelesen.
+- Die unter Windows ergänzte GitHub-CLI-Freigabe `project` erlaubte die Einrichtung von Projekt 3. Der Windows-Import bestätigte 25 verknüpfte Issues und die private Sichtbarkeit. [Kanban-Board](https://github.com/users/SimonBAI25/projects/3/views/2)
+- Zugriffe auf das persönliche Project aus Codex Cloud wurden von GitHub mit HTTP `403` abgelehnt. Befehle für das Board verwenden die separat autorisierte Windows-CLI. `gh project view 3 --owner SimonBAI25` prüft deren Lesezugriff.
 
 ## Windows-Arbeitskopie wiederherstellen
 
@@ -67,6 +93,54 @@ code --new-window "$projektOrdner"
 
 Die erwartete Adresse für `origin` ist `https://github.com/SimonBAI25/rsna-bone-age-fhnw.git`.
 
+## Windows-Python-Umgebung wiederherstellen
+
+Im Projektordner mit dem verifizierten Python-Launcher die Umgebung anlegen und die Projektpakete installieren.
+
+```powershell
+py -3.11 --version
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu'
+.\.venv\Scripts\python.exe -m pip install 'pandas==3.1.1' 'matplotlib==3.11.2' 'scikit-learn==1.9.1' 'notebook==7.6.5' 'ipykernel==7.4.0' 'kagglehub==1.0.3'
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name rsna-bone-age --display-name 'Python (RSNA Bone Age)'
+.\.venv\Scripts\python.exe -m notebook
+```
+
+Im Notebook den Projektkernel wählen und den Interpreter testen.
+
+```python
+import sys
+from pathlib import Path
+
+import torch
+
+assert Path(sys.prefix).name == ".venv"
+assert torch.tensor([1, 2, 3]).sum().item() == 6
+print(f"Jupyter OK | Python {sys.version.split()[0]} | PyTorch {torch.__version__}")
+```
+
+## Kaggle-Datenzugriff prüfen
+
+Der Abruf der öffentlichen Trainings-CSV aus Version 2 wurde in Windows und Codex bestätigt. Die Datei enthält **12'611 Labelzeilen** und die Spalten `id`, `boneage` und `male`. Der Abgleich mit dem vollständigen PNG-Bestand ist als eigene Aufgabe geplant. [Kaggle-Datensatz](https://www.kaggle.com/datasets/kmader/rsna-bone-age) · [Datenprüfung](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/4)
+
+```python
+import kagglehub
+import pandas as pd
+
+csv_path = kagglehub.dataset_download(
+    "kmader/rsna-bone-age/versions/2",
+    path="boneage-training-dataset.csv",
+    output_dir="data/access-check",
+)
+labels = pd.read_csv(csv_path)
+assert len(labels) == 12611
+assert {"id", "boneage", "male"} <= set(labels.columns)
+print("Kaggle OK | 12611 Zeilen")
+```
+
+`data/` enthält lokale Daten. Reale Trainings- und Testläufe verwenden die im [Projektplan](PROJECT_PLAN.md) beschriebene Datenaufteilung.
+
 ## Codex-Arbeitskopie wiederherstellen
 
 Falls die Arbeitskopie in einer Codex-Sitzung fehlt, zuerst die GitHub-Anmeldung prüfen und dann das Repository klonen.
@@ -76,4 +150,14 @@ gh auth status --hostname github.com
 mkdir -p /workspace/work
 gh repo clone SimonBAI25/rsna-bone-age-fhnw /workspace/work/rsna-bone-age-fhnw
 git -C /workspace/work/rsna-bone-age-fhnw remote get-url origin
+```
+
+Im Codex-Projektordner die CPU-Umgebung einrichten.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu'
+.venv/bin/python -m pip install 'pandas==3.1.1' 'matplotlib==3.11.2' 'scikit-learn==1.9.1' 'notebook==7.6.5' 'ipykernel==7.4.0' 'kagglehub==1.0.3'
+.venv/bin/python -m pip check
+.venv/bin/python -c 'import torch, torchvision, pandas, matplotlib, sklearn, kagglehub; print("Imports OK")'
 ```

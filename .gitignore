@@ -1,0 +1,22 @@
+# Virtuelle Umgebungen und Python-Caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Projektlokale Rohdaten und Laufartefakte
+/data/
+/artifacts/
+/runs/
+/checkpoints/
+*.pt
+*.pth
+*.ckpt
+
+# Lokale Konfiguration und Zugangsdaten
+.env
+.env.*
+!.env.example
+.kaggle/
+kaggle.json
