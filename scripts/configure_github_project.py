@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime
 
 
@@ -26,6 +27,20 @@ PRIORITIES = {
     "P2": ("GREEN", "Optional extension"),
 }
 
+ITEM_FIELDS = """
+id
+isArchived
+status: fieldValueByName(name: "Status") {
+  ... on ProjectV2ItemFieldSingleSelectValue { name }
+}
+priority: fieldValueByName(name: "Priority") {
+  ... on ProjectV2ItemFieldSingleSelectValue { name }
+}
+due: fieldValueByName(name: "Due date") {
+  ... on ProjectV2ItemFieldDateValue { date }
+}
+"""
+
 QUERY = """
 query ReadPlanner($owner: String!, $repo: String!, $number: Int!) {
   repository(owner: $owner, name: $repo) {
@@ -47,17 +62,9 @@ query ReadPlanner($owner: String!, $repo: String!, $number: Int!) {
       items(first: 100) {
         pageInfo { hasNextPage }
         nodes {
-          id
-          isArchived
-          content { ... on Issue { id } }
-          status: fieldValueByName(name: "Status") {
-            ... on ProjectV2ItemFieldSingleSelectValue { name }
-          }
-          priority: fieldValueByName(name: "Priority") {
-            ... on ProjectV2ItemFieldSingleSelectValue { name }
-          }
-          due: fieldValueByName(name: "Due date") {
-            ... on ProjectV2ItemFieldDateValue { date }
+          ITEM_FIELD_SELECTION
+          content {
+            ... on Issue { number repository { nameWithOwner } }
           }
         }
       }
@@ -65,7 +72,7 @@ query ReadPlanner($owner: String!, $repo: String!, $number: Int!) {
     }
   }
 }
-"""
+""".replace("ITEM_FIELD_SELECTION", ITEM_FIELDS)
 
 
 def graphql(query, **variables):
@@ -86,17 +93,20 @@ def graphql(query, **variables):
     return response["data"]
 
 
-def mutate(operation, inputs, selection):
+def mutate(operation, inputs, selection, batch_size=10):
     input_type = operation[0].upper() + operation[1:] + "Input!"
-    for start in range(0, len(inputs), 10):
-        batch = inputs[start : start + 10]
+    results = []
+    for start in range(0, len(inputs), batch_size):
+        batch = inputs[start : start + batch_size]
         variables = {f"input{i}": value for i, value in enumerate(batch)}
         definitions = ", ".join(f"$input{i}: {input_type}" for i in range(len(batch)))
         calls = "\n".join(
             f"op{i}: {operation}(input: $input{i}) {{ {selection} }}"
             for i in range(len(batch))
         )
-        graphql(f"mutation({definitions}) {{ {calls} }}", **variables)
+        response = graphql(f"mutation({definitions}) {{ {calls} }}", **variables)
+        results.extend(response[f"op{i}"] for i in range(len(batch)))
+    return results
 
 
 def read_planner():
@@ -126,12 +136,12 @@ def issue_metadata(repository):
         date = re.search(r"\*\*F\u00e4llig\*\* (\d{2}\.\d{2}\.\d{4})", issue["body"])
         if len(priority) != 1 or date is None:
             raise RuntimeError(f"Issue #{issue['number']} needs a priority and due date.")
-        targets[issue["id"]] = {
-            "number": issue["number"],
+        targets[issue["number"]] = {
+            "content_id": issue["id"],
             "priority": priority.pop(),
             "due": datetime.strptime(date[1], "%d.%m.%Y").date().isoformat(),
         }
-    if {issue["number"] for issue in targets.values()} != ISSUE_NUMBERS:
+    if targets.keys() != ISSUE_NUMBERS:
         raise RuntimeError("The expected issues #1 through #25 were not found.")
     return targets
 
@@ -183,27 +193,36 @@ def configure_fields(project, fields):
 
 
 def project_items(project, targets):
-    return {
-        item["content"]["id"]: item
-        for item in project["items"]["nodes"]
-        if (item.get("content") or {}).get("id") in targets
-    }
+    items = {}
+    repository_name = f"{OWNER}/{REPOSITORY}".casefold()
+    for item in project["items"]["nodes"]:
+        content = item.get("content") or {}
+        number = content.get("number")
+        name = (content.get("repository") or {}).get("nameWithOwner", "")
+        if number in targets and name.casefold() == repository_name:
+            items[number] = item
+    return items
 
 
-def populate_fields(project, fields, targets, added):
+def populate_fields(project, fields, targets, items, added):
     status = {option["name"]: option["id"] for option in fields["Status"]["options"]}
     priority = {option["name"]: option["id"] for option in fields["Priority"]["options"]}
     updates = []
-    for issue_id, item in project_items(project, targets).items():
+    for number, item in items.items():
         if item["isArchived"]:
-            raise RuntimeError(f"Issue #{targets[issue_id]['number']} is archived in project 3.")
+            raise RuntimeError(f"Issue #{number} is archived in project 3.")
         values = []
-        if issue_id in added or not item["status"]:
+        current_status = (item["status"] or {}).get("name", "")
+        is_new_with_default = (
+            number in added and not item["priority"] and not item["due"]
+            and status_key(current_status) == "todo"
+        )
+        if not current_status or is_new_with_default:
             values.append(("Status", {"singleSelectOptionId": status["Backlog"]}))
         if not item["priority"]:
-            values.append(("Priority", {"singleSelectOptionId": priority[targets[issue_id]["priority"]]}))
+            values.append(("Priority", {"singleSelectOptionId": priority[targets[number]["priority"]]}))
         if not item["due"]:
-            values.append(("Due date", {"date": targets[issue_id]["due"]}))
+            values.append(("Due date", {"date": targets[number]["due"]}))
         for field_name, value in values:
             updates.append({
                 "projectId": project["id"],
@@ -214,13 +233,16 @@ def populate_fields(project, fields, targets, added):
     mutate("updateProjectV2ItemFieldValue", updates, "projectV2Item { id }")
 
 
-def configure_board(project, fields, repository):
+def link_repository(project, repository):
     if repository["id"] not in {item["id"] for item in project["repositories"]["nodes"]}:
         mutate(
             "linkProjectV2ToRepository",
             [{"projectId": project["id"], "repositoryId": repository["id"]}],
             "repository { id }",
         )
+
+
+def configure_board(project, fields):
     views = project["views"]["nodes"]
     board = next((view for view in views if view["name"] == BOARD_NAME), None)
     configuration = {
@@ -252,27 +274,48 @@ def main():
     project, fields, repository = read_planner()
     targets = issue_metadata(repository)
     configure_fields(project, fields)
-
-    existing = project_items(project, targets)
-    added = targets.keys() - existing.keys()
-    mutate(
-        "addProjectV2ItemById",
-        [{"projectId": project["id"], "contentId": issue_id} for issue_id in sorted(added)],
-        "item { id }",
-    )
+    link_repository(project, repository)
     project, fields, repository = read_planner()
-    if set(project_items(project, targets)) != set(targets):
-        raise RuntimeError("GitHub did not return all 25 linked issues.")
 
-    populate_fields(project, fields, targets, added)
-    configure_board(project, fields, repository)
-
-    project, fields, repository = read_planner()
     items = project_items(project, targets)
-    if set(items) != set(targets) or any(
-        not (item["status"] and item["priority"] and item["due"]) for item in items.values()
-    ):
-        raise RuntimeError("Some board items are missing or lack fields.")
+    added = sorted(targets.keys() - items.keys())
+    if added:
+        print(f"Importing {len(added)} issue(s) into project 3 ...", flush=True)
+    results = mutate(
+        "addProjectV2ItemById",
+        [{"projectId": project["id"], "contentId": targets[number]["content_id"]} for number in added],
+        "item { " + ITEM_FIELDS + " }",
+        batch_size=1,
+    )
+    for number, result in zip(added, results, strict=True):
+        item = (result or {}).get("item")
+        if not item or not item.get("id"):
+            raise RuntimeError(f"GitHub returned no project item ID for issue #{number}.")
+        items[number] = item
+    if len({item["id"] for item in items.values()}) != len(targets):
+        raise RuntimeError("GitHub returned duplicate project item IDs for different issues.")
+
+    populate_fields(project, fields, targets, items, set(added))
+    configure_board(project, fields)
+
+    for delay in (0, 1, 2, 4, 8):
+        if delay:
+            time.sleep(delay)
+        project, fields, repository = read_planner()
+        items = project_items(project, targets)
+        missing = sorted(targets.keys() - items.keys())
+        incomplete = sorted(
+            number for number, item in items.items()
+            if not (item["status"] and item["priority"] and item["due"])
+        )
+        if not missing and not incomplete:
+            break
+    else:
+        raise RuntimeError(
+            f"Project 3 reports {len(items)} of 25 target issues. "
+            f"Missing issue numbers: {missing or 'none'}. "
+            f"Issues with incomplete fields: {incomplete or 'none'}."
+        )
     if [option["name"] for option in fields["Status"]["options"]] != list(STATUSES):
         raise RuntimeError("The five status options could not be verified.")
     if repository["id"] not in {item["id"] for item in project["repositories"]["nodes"]}:
