@@ -21,3 +21,18 @@ Im [konfigurierten Datenordner](SETUP_GUIDE.md#lokalen-datenpfad-prüfen) liegen
 .venv/bin/python -m src.data.dataset --model cnn
 .venv/bin/python -m src.data.dataset --model resnet18
 ```
+
+## Augmentation im Training
+
+Eine zufällige Rotation von **−5° bis +5°** simuliert kleine Unterschiede in der Positionierung. Ein Helligkeitsfaktor zwischen **0,95 und 1,05** simuliert leichte Unterschiede in der Bilddarstellung. Beide Werte werden unabhängig und gleichverteilt gezogen. Die Rotation erweitert zuerst die Bildfläche und skaliert danach auf die Zielgrösse, damit die Hand vollständig im Bildausschnitt bleibt. Das verändert die sichtbaren Randflächen und erfordert eine zusätzliche Interpolation.
+
+Die [Konfiguration](../configs/image_preprocessing.toml) enthält Grenzen und den Standardschalter `enabled = false`. Die folgenden Aufrufe vergleichen denselben Trainingsbatch mit Seed `42`. In Python setzt `make_loader(..., augment=True)` die Option für den Trainingssplit. Validation und Test verwenden die feste Vorverarbeitung.
+
+```bash
+.venv/bin/python -m src.data.dataset --model cnn --split train --no-augment
+.venv/bin/python -m src.data.dataset --model cnn --split train --augment
+.venv/bin/python -m src.data.augmentation_preview
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+Die Vorschau `artifacts/augmentation_preview.png` zeigt für zwei Trainingsbilder die Vorverarbeitung ohne Augmentation und die Varianten an beiden konfigurierten Grenzen. Sie bleibt aufgrund der enthaltenen Röntgenbilder lokal. Der CPU-Batchtest bestätigte gleiche IDs und Alterslabels für beide Varianten. Die automatisierten Tests prüfen reproduzierbare Augmentation mit gleichem Seed und pixelgleiche Ergebnisse in Validation und Test mit synthetischen PNGs.

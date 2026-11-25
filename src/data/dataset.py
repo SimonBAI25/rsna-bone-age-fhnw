@@ -7,7 +7,7 @@ from pathlib import Path
 
 import torch
 from PIL import Image
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader, Dataset, get_worker_info
 from torchvision.transforms import InterpolationMode
 from torchvision.transforms import functional as F
 
@@ -21,6 +21,20 @@ MODEL_NAMES = ("cnn", "resnet18")
 
 
 @dataclass(frozen=True)
+class TrainAugmentation:
+    rotation_degrees: float
+    brightness_delta: float
+
+    def __post_init__(self):
+        if not 0 <= self.rotation_degrees <= 180 or not 0 <= self.brightness_delta <= 1:
+            raise ValueError("Augmentation limits must be valid rotation and brightness values.")
+
+    def sample(self, generator=None):
+        rotation, brightness = torch.rand(2, device="cpu", generator=generator).mul(2).sub(1).tolist()
+        return rotation * self.rotation_degrees, 1 + brightness * self.brightness_delta
+
+
+@dataclass(frozen=True)
 class ImagePreprocessing:
     size: int
     interpolation: InterpolationMode
@@ -28,15 +42,26 @@ class ImagePreprocessing:
     channels: int
     mean: tuple[float, ...]
     std: tuple[float, ...]
+    augmentation: TrainAugmentation | None = None
 
-    def __call__(self, image):
-        image = image.convert("L")
+    def _resize_long_edge(self, image):
         scale = self.size / max(image.size)
         height = max(1, round(image.height * scale))
         width = max(1, round(image.width * scale))
-        image = F.resize(image, [height, width], interpolation=self.interpolation)
-        horizontal = self.size - width
-        vertical = self.size - height
+        return F.resize(image, [height, width], interpolation=self.interpolation)
+
+    def transform(self, image, *, angle=0.0, brightness=1.0):
+        """Apply explicit parameters with the same geometry as the random training path."""
+        image = self._resize_long_edge(image.convert("L"))
+        if angle:
+            image = F.rotate(
+                image, angle, interpolation=InterpolationMode.BILINEAR, expand=True, fill=self.padding_value
+            )
+            image = self._resize_long_edge(image)
+        if brightness != 1:
+            image = F.adjust_brightness(image, brightness)
+        horizontal = self.size - image.width
+        vertical = self.size - image.height
         image = F.pad(
             image,
             [horizontal // 2, vertical // 2, (horizontal + 1) // 2, (vertical + 1) // 2],
@@ -46,13 +71,27 @@ class ImagePreprocessing:
             image = image.convert("RGB")
         return F.normalize(F.to_tensor(image), self.mean, self.std)
 
+    def __call__(self, image, *, generator=None):
+        if self.augmentation is None:
+            return self.transform(image)
+        angle, brightness = self.augmentation.sample(generator)
+        return self.transform(image, angle=angle, brightness=brightness)
 
-def get_preprocessing(model):
+
+def get_preprocessing(model, *, training=False, augment=None):
     if model not in MODEL_NAMES:
         raise ValueError(f"Unknown preprocessing model {model!r}. Use one of {MODEL_NAMES}.")
     with PREPROCESSING_CONFIG.open("rb") as source:
         config = tomllib.load(source)
     geometry, spec = config["geometry"], config[model]
+    augmentation_config = config["augmentation"]
+    enabled = augmentation_config["enabled"] if augment is None else augment
+    augmentation = None
+    if training and enabled:
+        augmentation = TrainAugmentation(
+            rotation_degrees=augmentation_config["rotation_degrees"],
+            brightness_delta=augmentation_config["brightness_delta"],
+        )
     preprocessing = ImagePreprocessing(
         size=geometry["size"],
         interpolation=InterpolationMode(geometry["interpolation"]),
@@ -60,6 +99,7 @@ def get_preprocessing(model):
         channels=spec["channels"],
         mean=tuple(spec["mean"]),
         std=tuple(spec["std"]),
+        augmentation=augmentation,
     )
     if preprocessing.size < 1 or not 0 <= preprocessing.padding_value <= 255:
         raise ValueError("Image size and padding must be valid pixel values.")
@@ -75,10 +115,12 @@ def get_preprocessing(model):
 class BoneAgeDataset(Dataset):
     """Return a float image tensor, age in months and the original image ID."""
 
-    def __init__(self, split, model, *, data_dir=None):
+    def __init__(self, split, model, *, data_dir=None, augment=None, seed=SEED):
         if split not in SPLIT_NAMES:
             raise ValueError(f"Unknown split {split!r}. Use one of {SPLIT_NAMES}.")
-        self.preprocess = get_preprocessing(model)
+        self.preprocess = get_preprocessing(model, training=split == "train", augment=augment)
+        self.seed = seed
+        self.augmentation_generator = None
         self.ids = load_split_ids()[split]
         root = get_data_dir() if data_dir is None else Path(data_dir).expanduser()
         self.image_dir = root / TRAINING_FOLDER / TRAINING_FOLDER
@@ -91,17 +133,24 @@ class BoneAgeDataset(Dataset):
     def __len__(self):
         return len(self.ids)
 
+    def image_path(self, index):
+        return self.image_dir / f"{self.ids[index]}.png"
+
     def __getitem__(self, index):
         image_id = self.ids[index]
-        path = self.image_dir / f"{image_id}.png"
-        with Image.open(path, formats=["PNG"]) as image:
-            tensor = self.preprocess(image)
+        generator = None
+        if self.preprocess.augmentation is not None and get_worker_info() is None:
+            if self.augmentation_generator is None:
+                self.augmentation_generator = torch.Generator().manual_seed(self.seed)
+            generator = self.augmentation_generator
+        with Image.open(self.image_path(index), formats=["PNG"]) as image:
+            tensor = self.preprocess(image, generator=generator)
         age = torch.tensor(self.ages[image_id], dtype=torch.float32)
         return tensor, age, image_id
 
 
-def make_loader(split, model, *, batch_size=32, num_workers=0, seed=SEED, data_dir=None):
-    dataset = BoneAgeDataset(split, model, data_dir=data_dir)
+def make_loader(split, model, *, batch_size=32, num_workers=0, seed=SEED, data_dir=None, augment=None):
+    dataset = BoneAgeDataset(split, model, data_dir=data_dir, augment=augment, seed=seed)
     generator = torch.Generator().manual_seed(seed)
     return DataLoader(
         dataset,
@@ -117,11 +166,13 @@ def main():
     parser.add_argument("--model", choices=MODEL_NAMES, required=True)
     parser.add_argument("--split", choices=("train", "validation"), default="validation")
     parser.add_argument("--batch-size", type=int, default=4)
+    parser.add_argument("--augment", action=argparse.BooleanOptionalAction, default=None)
     args = parser.parse_args()
 
-    loader = make_loader(args.split, args.model, batch_size=args.batch_size)
+    loader = make_loader(args.split, args.model, batch_size=args.batch_size, augment=args.augment)
     images, ages, image_ids = next(iter(loader))
-    print(f"{args.model} | {args.split} | {len(loader.dataset)} pairs")
+    augmented = loader.dataset.preprocess.augmentation is not None
+    print(f"{args.model} | {args.split} | {len(loader.dataset)} pairs | augmentation: {augmented}")
     print(f"Images {tuple(images.shape)} {images.dtype} | range [{images.min():.3f}, {images.max():.3f}]")
     print(f"Ages {tuple(ages.shape)} {ages.dtype} | months: {ages.tolist()}")
     print(f"IDs {tuple(image_ids.shape)} {image_ids.dtype} | {image_ids.tolist()}")

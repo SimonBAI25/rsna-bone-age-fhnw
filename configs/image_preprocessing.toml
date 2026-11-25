@@ -3,6 +3,11 @@ size = 224
 interpolation = "bilinear"
 padding_value = 0
 
+[augmentation]
+enabled = false
+rotation_degrees = 5.0
+brightness_delta = 0.05
+
 [cnn]
 channels = 1
 mean = [0.0]
