@@ -10,7 +10,7 @@ Der Projektplan hält die vereinbarten Ziele und den angelegten Backlog fest. Da
 
 ## Forschungsfrage und Versuchsdesign
 
-Wie gut können ein eigenes CNN und ein vortrainiertes ResNet18 das Knochenalter aus Handröntgenbildern schätzen? Der Vergleich verwendet einen konstanten Median aus den Trainingslabels als Referenz und dieselben gespeicherten Splits für alle Modelle. Die Hauptmetrik ist der mittlere absolute Fehler (MAE) in Monaten. RMSE ergänzt den Vergleich.
+Wie gut können ein eigenes CNN und ein vortrainiertes ResNet18 das Knochenalter aus Handröntgenbildern schätzen? Der Vergleich verwendet einen konstanten Median aus den Trainingslabels als Referenz und dieselbe gespeicherte 70/15/15-Aufteilung für alle Modelle. Die Hauptmetrik ist der mittlere absolute Fehler (MAE) in Monaten. RMSE ergänzt den Vergleich. [Feste Datenaufteilung](DATASET_SPLIT.md)
 
 Das bestehende Modell für die Bewertung ist ImageNet-ResNet18 mit Regressionskopf. Der erste Vergleich verwendet einen eingefrorenen Backbone. Der Trainingsmedian dient als zusätzliche Referenz. Die Parameterstudie prüft auf der Validierung zwei einzeln variierte Faktoren mit gemeinsamer Referenz, beispielsweise Lernrate und Batchgrösse. Fine-Tuning und Explainability sind optionale Vertiefungen. Checkpoints und Kandidaten werden vor der abschliessenden Testevaluation aus der Validierung ausgewählt.
 
@@ -23,7 +23,7 @@ Das Bewertungsraster für Deep Learning HS 2026 umfasst **100 reguläre Punkte**
 | Kriterium | Punkte | Geplanter Nachweis | Issues |
 | --- | --- | --- | --- |
 | Datensatzanalyse | 15 | Altersverteilung und Altersintervalle visualisieren, Untergruppen zählen und Imbalancen mit ihren Folgen für die Regression diskutieren. [Nachweis](DATASET_EDA.md) | [#4](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/4), [#5](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/5) |
-| Datenaufbereitung und Splitting | 10 | Split-Anteile, Seed und Alters-Strata begründen, Untergruppen je Split ausweisen und auf Überschneidungen prüfen | [#6](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/6), [#7](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/7) |
+| Datenaufbereitung und Splitting | 10 | Split-Anteile, Seed und Alters-Strata begründen, Untergruppen je Split ausweisen und auf Überschneidungen prüfen. [Nachweis zur Aufteilung](DATASET_SPLIT.md) | [#6](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/6), [#7](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/7) |
 | Wahl und Begründung der Metriken | 10 | MAE in Monaten als direkt interpretierbare Hauptmetrik begründen und RMSE zur stärkeren Gewichtung grosser Fehler ergänzen | [#9](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/9), [#18](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/18) |
 | Data Augmentation | 10 | Anatomisch plausible Transformationen begründen, in Code umsetzen und anhand von Vorher-nachher-Beispielen prüfen | [#8](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/8) |
 | Lossfunktion | 5 | Regressionsloss und seine Gewichtung grosser Fehler für das gemeinsame Versuchsdesign begründen | [#10](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/10) |
@@ -90,7 +90,7 @@ Im Board verwendet das Team **Backlog → To Do → In Progress → Review → D
 | [AGENTS.md](../AGENTS.md) | Arbeitsregeln für Codex und Zusammenarbeit |
 | [docs/SETUP_GUIDE.md](SETUP_GUIDE.md) | Geprüfte Installationen, Zugriffe und Wiederherstellung |
 | `docs/` | Projektplan, Methodik, Bericht und Abgabecheckliste |
-| `configs/` | Geplanter Ort für Daten- und Experimentkonfigurationen |
+| [`configs/`](../configs/) | Feste Split-IDs und später Experimentkonfigurationen |
 | [`notebooks/`](../notebooks/) | Explorative Analyse, später auch GPU-Ausführung und Auswertungen |
 | [`src/data/paths.py`](../src/data/paths.py) | Gemeinsame Konfiguration des Datenpfads |
 | `src/data/`, `src/models/`, `src/training/`, `src/evaluation/` | Modulare Struktur für die folgenden Arbeitspakete |
