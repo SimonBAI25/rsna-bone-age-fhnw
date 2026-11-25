@@ -120,6 +120,29 @@ assert torch.tensor([1, 2, 3]).sum().item() == 6
 print(f"Jupyter OK | Python {sys.version.split()[0]} | PyTorch {torch.__version__}")
 ```
 
+## Lokalen Datenpfad prüfen
+
+Der gemeinsame Datenpfad für die Pipeline ist standardmässig `data/raw/`. Die Umgebungsvariable `RSNA_DATA_DIR` akzeptiert einen absoluten Pfad oder einen Pfad relativ zum Repository. Wähle für Rohdaten einen Pfad unter dem ignorierten `data/` oder ausserhalb der Arbeitskopie.
+
+Öffne Windows PowerShell im Projektordner, um den aktuellen Datenpfad anzuzeigen.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.data.paths
+```
+
+Für ein eigenes Verzeichnis kannst du die Variable in der aktiven PowerShell-Sitzung setzen und den Pfad erneut prüfen.
+
+```powershell
+$env:RSNA_DATA_DIR = 'D:\RSNA Daten'
+.\.venv\Scripts\python.exe -m src.data.paths
+```
+
+Das Bash-Beispiel setzt im Codex-Projektordner einen projektrelativen Pfad für einen einzelnen Aufruf.
+
+```bash
+RSNA_DATA_DIR='data/rsna' .venv/bin/python -m src.data.paths
+```
+
 ## Kaggle-Datenzugriff prüfen
 
 Der Abruf der öffentlichen Trainings-CSV aus Version 2 wurde in Windows und Codex bestätigt. Die Datei enthält **12'611 Labelzeilen** und die Spalten `id`, `boneage` und `male`. Der Abgleich mit dem vollständigen PNG-Bestand ist als eigene Aufgabe geplant. [Kaggle-Datensatz](https://www.kaggle.com/datasets/kmader/rsna-bone-age) · [Datenprüfung](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/4)

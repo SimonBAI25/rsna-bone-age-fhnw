@@ -74,11 +74,12 @@ Im Board verwendet das Team **Backlog → To Do → In Progress → Review → D
 | `docs/` | Projektplan, Methodik, Bericht und Abgabecheckliste |
 | `configs/` | Geplanter Ort für Daten- und Experimentkonfigurationen |
 | `notebooks/` | Geplanter Ort für EDA, GPU-Ausführung und Auswertungen |
-| `src/data/`, `src/models/`, `src/training/`, `src/evaluation/` | Geplante modulare Implementierung |
+| [`src/data/paths.py`](../src/data/paths.py) | Gemeinsame Konfiguration des Datenpfads |
+| `src/data/`, `src/models/`, `src/training/`, `src/evaluation/` | Modulare Struktur für die folgenden Arbeitspakete |
 | `tests/` | Geplante Tests für Splits, Datenpipeline, Metriken und Modelle |
 | [`data/`, `runs/`, `checkpoints/`, `artifacts/`](../.gitignore) | Lokale Daten und Laufartefakte ausserhalb der Git-Versionierung |
 
-Für die Datenpipeline ist `data/raw/` der lokale Standardpfad. Die Implementierung soll den Pfad über `RSNA_DATA_DIR` überschreiben können, etwa für ein anderes Laufwerk oder die Colab-Laufzeit. Zugangsdaten bleiben in der jeweiligen Umgebung.
+Für die Datenpipeline ist `data/raw/` der lokale Standardpfad. `RSNA_DATA_DIR` kann den Pfad überschreiben, etwa für ein anderes Laufwerk oder die Colab-Laufzeit. Befehle zur Prüfung des Pfads stehen im [Setup-Guide](SETUP_GUIDE.md#lokalen-datenpfad-prüfen). Zugangsdaten bleiben in der jeweiligen Umgebung.
 
 ## Planungspunkte für das Team
 
