@@ -74,6 +74,15 @@ def get_device(requested):
     return torch.device(requested)
 
 
+def read_training_settings(path=TRAINING_CONFIG):
+    with path.open("rb") as source:
+        return TrainingSettings(**tomllib.load(source)["training"])
+
+
+def smoke_settings(settings):
+    return replace(settings, epochs=1, batch_size=min(settings.batch_size, 4), num_workers=0)
+
+
 def run_epoch(model, loader, criterion, device, *, optimizer=None, batch_limit=None):
     training = optimizer is not None
     model.train(training)
@@ -112,16 +121,16 @@ def load_best_model(checkpoint_path, *, device="cpu"):
     return model.eval(), checkpoint
 
 
-def train_run(model_name, settings, run_dir, *, smoke=False):
+def train_run(model_name, settings, run_dir, *, smoke=False, data_dir=None):
     started = perf_counter()
     if smoke:
-        settings = replace(settings, epochs=1, batch_size=min(settings.batch_size, 4), num_workers=0)
+        settings = smoke_settings(settings)
     device = get_device(settings.device)
     torch.manual_seed(settings.seed)
     run_dir.mkdir(parents=True, exist_ok=False)
     batch_limit = 1 if smoke else None
 
-    data_dir = get_data_dir()
+    data_dir = get_data_dir() if data_dir is None else Path(data_dir)
     spec = {
         "model": model_name,
         "weights": RESNET18_WEIGHTS.name if model_name == "resnet18" else None,
@@ -205,9 +214,7 @@ def main():
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--smoke", action="store_true", help="Run one training and one validation batch.")
     args = parser.parse_args()
-    with args.config.open("rb") as source:
-        settings = TrainingSettings(**tomllib.load(source)["training"])
-    train_run(args.model, settings, args.run_dir, smoke=args.smoke)
+    train_run(args.model, read_training_settings(args.config), args.run_dir, smoke=args.smoke)
 
 
 if __name__ == "__main__":
