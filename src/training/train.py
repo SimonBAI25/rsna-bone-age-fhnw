@@ -121,8 +121,10 @@ def load_best_model(checkpoint_path, *, device="cpu"):
     return model.eval(), checkpoint
 
 
-def train_run(model_name, settings, run_dir, *, smoke=False, data_dir=None):
+def train_run(model_name, settings, run_dir, *, smoke=False, data_dir=None, smoke_image_ids=None):
     started = perf_counter()
+    if smoke_image_ids is not None and not smoke:
+        raise ValueError("Explicit smoke batches require smoke mode.")
     if smoke:
         settings = smoke_settings(settings)
     device = get_device(settings.device)
@@ -144,6 +146,7 @@ def train_run(model_name, settings, run_dir, *, smoke=False, data_dir=None):
         "device": str(device),
         "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
         "smoke": smoke,
+        "smoke_image_ids": smoke_image_ids,
         "batch_limit_per_split": batch_limit,
         "training": asdict(settings),
     }
@@ -151,10 +154,12 @@ def train_run(model_name, settings, run_dir, *, smoke=False, data_dir=None):
     train_loader = make_loader(
         "train", model_name, batch_size=settings.batch_size, num_workers=settings.num_workers,
         seed=settings.seed, data_dir=data_dir, augment=settings.augment,
+        image_ids=smoke_image_ids["train"] if smoke_image_ids is not None else None,
     )
     validation_loader = make_loader(
         "validation", model_name, batch_size=settings.batch_size, num_workers=settings.num_workers,
         seed=settings.seed, data_dir=data_dir,
+        image_ids=smoke_image_ids["validation"] if smoke_image_ids is not None else None,
     )
     model = build_model(model_name).to(device)
     optimizers = {"adamw": torch.optim.AdamW, "sgd": torch.optim.SGD}

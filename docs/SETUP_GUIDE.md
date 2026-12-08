@@ -61,6 +61,8 @@ Der Kurzlauf liest nur die Label-CSV und je vier Trainings- und Validierungs-PNG
 
 Bei einem Abbruch zeigt die Kurzlauf-Zelle die Ausgabe des Trainingsskripts direkt an. Für die Diagnose zählt die konkrete Fehlermeldung oberhalb der Zeile mit dem Exit-Status. Du kannst die Kurzlauf-Zelle erneut ausführen. Jeder Versuch erhält ein eigenes Ausgabeverzeichnis. Starte den Download nach `SMOKE OK`.
 
+Wenn Kaggle in Colab HTTP 404 zurückgibt, verwende die geprüfte Datei `RSNA_Colab_Stichprobe.zip`. Im portablen Stichproben-Notebook ist diese Option vorbereitet. Im GitHub-Notebook setze `USE_SAMPLE_ZIP = True` und wähle die ZIP beim Kurzlauf. Beide Wege verwenden dieselben festen IDs und prüfen die SHA-256-Werte der acht Originalbilder und der Label-CSV. Die Bilddateien und die Stichproben-ZIP bleiben ausserhalb von Git. [Prüfsummen](../configs/splits/rsna_v2_smoke.json)
+
 ## Verifizierte GitHub-Zugriffe
 
 - Der Eigentümer `SimonBAI25` hat das Repository mit `gh repo create SimonBAI25/rsna-bone-age-fhnw --private` unter Windows erstellt. GitHub hat die private Sichtbarkeit bestätigt. [Repository](https://github.com/SimonBAI25/rsna-bone-age-fhnw)

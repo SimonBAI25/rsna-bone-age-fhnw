@@ -115,13 +115,18 @@ def get_preprocessing(model, *, training=False, augment=None):
 class BoneAgeDataset(Dataset):
     """Return a float image tensor, age in months and the original image ID."""
 
-    def __init__(self, split, model, *, data_dir=None, augment=None, seed=SEED):
+    def __init__(self, split, model, *, data_dir=None, augment=None, seed=SEED, image_ids=None):
         if split not in SPLIT_NAMES:
             raise ValueError(f"Unknown split {split!r}. Use one of {SPLIT_NAMES}.")
         self.preprocess = get_preprocessing(model, training=split == "train", augment=augment)
         self.seed = seed
         self.augmentation_generator = None
-        self.ids = load_split_ids()[split]
+        split_ids = load_split_ids()[split]
+        self.ids = split_ids if image_ids is None else list(image_ids)
+        if image_ids is not None and (
+            not self.ids or len(set(self.ids)) != len(self.ids) or not set(self.ids).issubset(split_ids)
+        ):
+            raise ValueError(f"Selected image IDs must be unique and belong to split {split}.")
         root = get_data_dir() if data_dir is None else Path(data_dir).expanduser()
         self.image_dir = root / TRAINING_FOLDER / TRAINING_FOLDER
         label_path = root / LABEL_FILE
@@ -149,13 +154,13 @@ class BoneAgeDataset(Dataset):
         return tensor, age, image_id
 
 
-def make_loader(split, model, *, batch_size=32, num_workers=0, seed=SEED, data_dir=None, augment=None):
-    dataset = BoneAgeDataset(split, model, data_dir=data_dir, augment=augment, seed=seed)
+def make_loader(split, model, *, batch_size=32, num_workers=0, seed=SEED, data_dir=None, augment=None, image_ids=None):
+    dataset = BoneAgeDataset(split, model, data_dir=data_dir, augment=augment, seed=seed, image_ids=image_ids)
     generator = torch.Generator().manual_seed(seed)
     return DataLoader(
         dataset,
         batch_size=batch_size,
-        shuffle=split == "train",
+        shuffle=split == "train" and image_ids is None,
         num_workers=num_workers,
         generator=generator,
     )
