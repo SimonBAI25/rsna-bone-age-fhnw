@@ -59,6 +59,8 @@ print("CUDA OK |", torch.cuda.get_device_name(0))
 
 Der Kurzlauf liest nur die Label-CSV und je vier Trainings- und Validierungs-PNGs aus Kaggle-Version 2. Für jedes Modell speichert er einen Checkpoint und prüft nach dem Laden die Validierungsmetriken. Die letzte Zelle lädt `rsna-colab-smoke-results.zip` mit Logs, Checkpoints und `smoke_report.json` herunter. Der Bericht enthält GPU-Typ, PyTorch-Version und Batchgrösse. [Issue #13](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/13)
 
+Bei einem Abbruch zeigt die Kurzlauf-Zelle die Ausgabe des Trainingsskripts direkt an. Für die Diagnose zählt die konkrete Fehlermeldung oberhalb der Zeile mit dem Exit-Status. Du kannst die Kurzlauf-Zelle erneut ausführen. Jeder Versuch erhält ein eigenes Ausgabeverzeichnis. Starte den Download nach `SMOKE OK`.
+
 ## Verifizierte GitHub-Zugriffe
 
 - Der Eigentümer `SimonBAI25` hat das Repository mit `gh repo create SimonBAI25/rsna-bone-age-fhnw --private` unter Windows erstellt. GitHub hat die private Sichtbarkeit bestätigt. [Repository](https://github.com/SimonBAI25/rsna-bone-age-fhnw)
