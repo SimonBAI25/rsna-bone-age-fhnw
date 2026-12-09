@@ -29,8 +29,13 @@ Das Ergebnis-ZIP enthält die Run-ID, Datenprüfsumme und Einstellungen, das Epo
 | --- | ---: | ---: | ---: | ---: |
 | [Trainingsmedian](BASELINE.md#validierungsergebnis) | 32,74 | 41,25 | – | – |
 | [CNN-Referenz](results/cnn-reference-3k2zgnys.json) | 16,02 | 21,47 | 15 | 8 min 34 s |
+| [ResNet18-Referenz](results/resnet18-reference-6skqv5yb.json) | 23,03 | 28,65 | 20 | 10 min 42 s |
 
-Die CNN-Referenz lief am 9. Dezember 2026 auf einer Tesla T4 über 20 Epochen. Die Konfiguration, die Datenprüfsumme und die Fallzahlen stimmen mit dem Versuchsplan überein. Der Validierungs-MAE liegt **16,71 Monate bzw. 51,1 %** unter dem Trainingsmedian. Die Validierungswerte schwankten zwischen den Epochen. Epoche 9 lag bei 48,06 Monaten und die letzte Epoche bei 18,30 Monaten. Die Tabellenwerte stammen vom nach Validierungs-MAE ausgewählten Checkpoint aus Epoche 15. Das gespeicherte JSON stammt aus dem Colab-Protokoll und enthält die gemeldete Checkpoint-Prüfsumme. [Run `cnn-reference-3k2zgnys`](results/cnn-reference-3k2zgnys.json)
+![Validierungs-MAE je Epoche für beide Referenzläufe mit Trainingsmedian](figures/reference_validation_mae.png)
+
+Beide Referenzen liefen am 9. Dezember 2026 auf einer Tesla T4 über 20 Epochen. Quellrevision, Trainingskonfiguration, Datenprüfsumme und Fallzahlen stimmen überein. Die Grafik verwendet die auf drei Nachkommastellen gerundeten Validierungswerte aus der Colab-Ausgabe. Die Run-Protokolle enthalten die gemeldeten Checkpoint-Prüfsummen. [Epochenwerte](results/reference_validation_epochs.csv) · [CNN-Protokoll](results/cnn-reference-3k2zgnys.json) · [ResNet18-Protokoll](results/resnet18-reference-6skqv5yb.json)
+
+Das CNN senkte den MAE gegenüber dem Trainingsmedian um **16,71 Monate bzw. 51,1 %**. Sein Validierungs-MAE schwankte deutlich und war in Epoche 15 am niedrigsten. Beim eingefrorenen ResNet18 sank der Validierungs-MAE in jeder der 20 Epochen. Der letzte Checkpoint lag **9,70 Monate unter dem Median**. Beim gemeinsamen Epochenbudget lag der beste CNN-Checkpoint **7,01 Monate unter ResNet18** und erreichte auch den niedrigeren RMSE.
 
 ## Auswahl vor der Testevaluation
 
