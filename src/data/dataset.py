@@ -50,9 +50,12 @@ class ImagePreprocessing:
         width = max(1, round(image.width * scale))
         return F.resize(image, [height, width], interpolation=self.interpolation)
 
+    def resize_grayscale(self, image):
+        return self._resize_long_edge(image.convert("L"))
+
     def transform(self, image, *, angle=0.0, brightness=1.0):
         """Apply explicit parameters with the same geometry as the random training path."""
-        image = self._resize_long_edge(image.convert("L"))
+        image = self.resize_grayscale(image)
         if angle:
             image = F.rotate(
                 image, angle, interpolation=InterpolationMode.BILINEAR, expand=True, fill=self.padding_value

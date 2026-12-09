@@ -1,0 +1,13 @@
+[runs.cnn-reference]
+model = "cnn"
+
+[runs.resnet18-reference]
+model = "resnet18"
+
+[runs.cnn-learning-rate]
+model = "cnn"
+learning_rate = 0.0003
+
+[runs.cnn-batch-size]
+model = "cnn"
+batch_size = 16
