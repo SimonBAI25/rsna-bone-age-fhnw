@@ -21,6 +21,15 @@ Mit dem vollständigen Audit-Manifest lassen sich die Daten-ZIPs mit `python -m 
 
 Das Ergebnis-ZIP enthält die Run-ID, Datenprüfsumme und Einstellungen, das Epochenprotokoll mit MAE, RMSE und Laufzeiten, die Lernkurven und den besten Checkpoint. Colab zeigt zusätzlich das kompakte `experiment.json` mit Metriken und Checkpoint-Prüfsumme an. Fehler und Unterbrechungen werden im Experimentprotokoll festgehalten, sofern die Sitzung das Schreiben noch zulässt. [Vergleichsläufe](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/14) · [Parameterstudie](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/15)
 
+## Validierungsergebnisse
+
+| Modell | Validierungs-MAE (Monate) | Validierungs-RMSE (Monate) | Beste Epoche | Laufzeit |
+| --- | ---: | ---: | ---: | ---: |
+| [Trainingsmedian](BASELINE.md#validierungsergebnis) | 32,74 | 41,25 | – | – |
+| [CNN-Referenz](results/cnn-reference-3k2zgnys.json) | 16,02 | 21,47 | 15 | 8 min 34 s |
+
+Die CNN-Referenz lief am 9. Dezember 2026 auf einer Tesla T4 über 20 Epochen. Die Konfiguration, die Datenprüfsumme und die Fallzahlen stimmen mit dem Versuchsplan überein. Der Validierungs-MAE liegt **16,71 Monate bzw. 51,1 %** unter dem Trainingsmedian. Die Validierungswerte schwankten zwischen den Epochen. Epoche 9 lag bei 48,06 Monaten und die letzte Epoche bei 18,30 Monaten. Die Tabellenwerte stammen vom nach Validierungs-MAE ausgewählten Checkpoint aus Epoche 15. Das gespeicherte JSON stammt aus dem Colab-Protokoll und enthält die gemeldete Checkpoint-Prüfsumme. [Run `cnn-reference-3k2zgnys`](results/cnn-reference-3k2zgnys.json)
+
 ## Auswahl vor der Testevaluation
 
 Wir vergleichen die Varianten mit `cnn-reference` anhand von Validierungs-MAE, RMSE und Laufzeit auf der T4. Die beste CNN-Variante hat den niedrigsten Validierungs-MAE, bei Gleichstand den niedrigeren RMSE. Bei weiterem Gleichstand gilt die Reihenfolge der Tabelle. Für die abschliessende Testevaluation werden der Median, das gewählte CNN und der ResNet18-Referenzcheckpoint mit ihren Run-IDs versioniert festgeschrieben. [Modellauswahl](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/17)
