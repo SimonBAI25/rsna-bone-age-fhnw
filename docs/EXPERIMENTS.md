@@ -19,6 +19,8 @@ Mit dem vollständigen Audit-Manifest lassen sich die Daten-ZIPs mit `python -m 
 2. Führe die Datenzelle aus und wähle das vorbereitete Daten-ZIP. Der Prüfschritt gleicht die Bild-IDs und alle PNG-Prüfsummen ab.
 3. Starte zunächst `cnn-reference` und `resnet18-reference`. Führe danach die beiden CNN-Varianten aus. Lade das Ergebnis-ZIP jeweils vor dem Beenden der Sitzung herunter.
 
+Wenn Colab eine neue Laufzeit zuweist, führe Vorbereitung und Daten-Upload erneut aus. In einer laufenden Sitzung steht der einmal geprüfte Datenordner für alle Läufe bereit.
+
 Das Ergebnis-ZIP enthält die Run-ID, Datenprüfsumme und Einstellungen, das Epochenprotokoll mit MAE, RMSE und Laufzeiten, die Lernkurven und den besten Checkpoint. Colab zeigt zusätzlich das kompakte `experiment.json` mit Metriken und Checkpoint-Prüfsumme an. Fehler und Unterbrechungen werden im Experimentprotokoll festgehalten, sofern die Sitzung das Schreiben noch zulässt. [Vergleichsläufe](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/14) · [Parameterstudie](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/15)
 
 ## Validierungsergebnisse
