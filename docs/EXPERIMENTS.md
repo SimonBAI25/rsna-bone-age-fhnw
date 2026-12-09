@@ -39,4 +39,4 @@ Das CNN senkte den MAE gegenüber dem Trainingsmedian um **16,71 Monate bzw. 51,
 
 ## Auswahl vor der Testevaluation
 
-Wir vergleichen die Varianten mit `cnn-reference` anhand von Validierungs-MAE, RMSE und Laufzeit auf der T4. Die beste CNN-Variante hat den niedrigsten Validierungs-MAE, bei Gleichstand den niedrigeren RMSE. Bei weiterem Gleichstand gilt die Reihenfolge der Tabelle. Für die abschliessende Testevaluation werden der Median, das gewählte CNN und der ResNet18-Referenzcheckpoint mit ihren Run-IDs versioniert festgeschrieben. [Modellauswahl](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/17)
+Wir vergleichen die Varianten mit `cnn-reference` anhand von Validierungs-MAE, RMSE und Laufzeit auf der T4. Die beste CNN-Variante hat den niedrigsten Validierungs-MAE, bei Gleichstand den niedrigeren RMSE. Bei weiterem Gleichstand gilt die Reihenfolge der Tabelle. Für die abschliessende Testevaluation werden der Median, das gewählte CNN und der ResNet18-Referenzcheckpoint mit ihren Run-IDs versioniert festgeschrieben. [Befehle für Modellwahl und Test](TEST_EVALUATION.md) · [Modellauswahl](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/17)

@@ -11,8 +11,6 @@ from pathlib import Path
 from tempfile import mkdtemp
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from matplotlib.figure import Figure
-
 from src.data.archive import DATASET_VERSION
 from src.data.audit import LABEL_FILE
 from src.data.comparison_data import MANIFEST_FILE, current_geometry, current_split_hash
@@ -31,6 +29,8 @@ def read_experiment(name):
 
 
 def plot_curves(epochs, best_epoch, destination):
+    from matplotlib.figure import Figure
+
     figure = Figure(figsize=(9, 3.5), layout="constrained")
     steps = [int(row["epoch"]) for row in epochs]
     for axis, (key, label) in zip(figure.subplots(1, 2), (("mae_months", "MAE (Monate)"), ("loss", "Loss"))):
