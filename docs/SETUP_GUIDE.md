@@ -63,6 +63,8 @@ Bei einem Abbruch zeigt die Kurzlauf-Zelle die Ausgabe des Trainingsskripts dire
 
 Wenn Kaggle in Colab HTTP 404 zurückgibt, verwende die geprüfte Datei `RSNA_Colab_Stichprobe.zip`. Im portablen Stichproben-Notebook ist diese Option vorbereitet. Im GitHub-Notebook setze `USE_SAMPLE_ZIP = True` und wähle die ZIP beim Kurzlauf. Beide Wege verwenden dieselben festen IDs und prüfen die SHA-256-Werte der acht Originalbilder und der Label-CSV. Die Bilddateien und die Stichproben-ZIP bleiben ausserhalb von Git. [Prüfsummen](../configs/splits/rsna_v2_smoke.json)
 
+Am **9. Dezember 2026** lief der Colab-Kurzlauf auf einer **Tesla T4** mit PyTorch `2.14.1+cu130`, torchvision `0.29.1+cu130` und CUDA `13.0`. CNN und ResNet18 verarbeiteten je vier Trainings- und Validierungsbilder. Beide Checkpoints wurden erfolgreich geladen und die Validierungsmetriken reproduziert. Alle acht Bild-IDs und SHA-256-Prüfsummen aus dem Colab-Protokoll stimmen mit dem Datenaudit überein. Der Lauf erzeugte das Ergebnis-ZIP. Die Messwerte dienen als Funktionsnachweis auf der Stichprobe. [Issue #13](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/13)
+
 ## Verifizierte GitHub-Zugriffe
 
 - Der Eigentümer `SimonBAI25` hat das Repository mit `gh repo create SimonBAI25/rsna-bone-age-fhnw --private` unter Windows erstellt. GitHub hat die private Sichtbarkeit bestätigt. [Repository](https://github.com/SimonBAI25/rsna-bone-age-fhnw)
