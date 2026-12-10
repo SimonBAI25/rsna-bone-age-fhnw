@@ -14,6 +14,7 @@ class ExperimentPlanTest(unittest.TestCase):
         for run, factor, value in (
             ("cnn-learning-rate", "learning_rate", 0.0003),
             ("cnn-batch-size", "batch_size", 16),
+            ("cnn-augmentation", "augment", True),
         ):
             with self.subTest(run=run):
                 model, candidate = read_experiment(run)

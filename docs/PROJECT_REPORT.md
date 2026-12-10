@@ -2,6 +2,10 @@
 
 FHNW · BSc Business Artificial Intelligence · Deep Learning · Herbstsemester 2026
 
+## Zusammenarbeit im Team
+
+Simon Manger, Thomas Bartels und Berivan Brand haben gemeinsam am Projekt gearbeitet. Wir haben uns nach dem Deep-Learning-Unterricht vor Ort getroffen, unsere Zwischenstände besprochen und Arbeitsschritte und Ergebnisse gegenseitig geprüft. Alle drei Teammitglieder haben zur Projektarbeit beigetragen.
+
 ## Forschungsfrage und Ergebnis
 
 Wie genau lässt sich das Knochenalter aus einer Handröntgenaufnahme schätzen? Wir vergleichen ein eigenes CNN und ein vortrainiertes ResNet18 mit einer konstanten Schätzung aus den Trainingsdaten. Das anhand der Validierung gewählte CNN erreichte auf 1'892 Testbildern einen mittleren absoluten Fehler von **16,17 Monaten**. ResNet18 lag bei **23,17 Monaten**, der Trainingsmedian bei **32,90 Monaten**. Die Fehler waren in den jüngsten und ältesten Gruppen deutlich grösser. [Testbericht](TEST_EVALUATION.md#ergebnis-auf-dem-testsplit) · [Messdaten](results/test_metrics.json)
@@ -44,6 +48,8 @@ Die kleinere Lernrate erhöhte den besten Validierungs-MAE um 1,86 Monate. Die k
 ![Lernkurven des ausgewählten CNN mit Trainings- und Validierungs-MAE sowie Huber-Loss](figures/cnn_learning_curves.png)
 
 Beim gewählten CNN sank der Trainings-MAE bis Epoche 20 leicht weiter, während der Validierungs-MAE von 15,38 auf 18,86 stieg. Die Auswahl der Epoche 19 folgt deshalb dem Validierungs-MAE. Beim eingefrorenen ResNet18 sanken Trainings- und Validierungs-MAE bis zur letzten Epoche auf 23,02 und 23,03 Monate. [ResNet18-Lernkurven](figures/resnet18_learning_curves.png) · [CNN-Epochenprotokoll](results/cnn-batch-size-nw7s2zo4-epochs.csv) · [ResNet18-Epochenprotokoll](results/resnet18-reference-6skqv5yb-epochs.csv)
+
+Das Originalarchiv des CNN-Referenzlaufs `cnn-reference-3k2zgnys` enthält alle 20 Trainings- und Validierungsepochen. Das Laufprotokoll und die SHA-256-Prüfsumme des Checkpoints stimmen mit der archivierten Referenz überein. [Epochenprotokoll](results/cnn-reference-3k2zgnys-epochs.csv) · [Lernkurven der CNN-Referenz](figures/cnn_reference_learning_curves.png)
 
 ### Abschliessender Test
 
