@@ -12,9 +12,9 @@ Die Moodle-Aufgabe nennt im Titel 12:00 Uhr und im Feld «Fällig» 12:30 Uhr. F
 - [x] Team und Upload-Verantwortung festgehalten. Simon Manger übernimmt den Moodle-Upload. Weitere Teammitglieder sind Thomas Bartels und Berivan Brand.
 - [ ] Allfällige zusätzliche Strukturvorgaben aus dem Unterricht und die zulässigen Beilagen im Upload-Dialog abgleichen.
 
-## Teamprüfung
-
 Die laufenden gegenseitigen Prüfungen sind im [Projektbericht](PROJECT_REPORT.md#zusammenarbeit-im-team) beschrieben. Die Freigabe der finalen Abgabedatei erfolgt separat.
+
+## Teamprüfung
 
 - [x] Der Projektbericht verlinkt den Nachweis zu allen zehn regulären Bewertungskriterien. [Bericht](PROJECT_REPORT.md#nachweise-für-die-bewertung)
 - [x] Finale Modellwahl, Testwerte und Fallanalysen sind auffindbar. [Testbericht](TEST_EVALUATION.md) · [Fehleranalyse](ERROR_ANALYSIS.md)
