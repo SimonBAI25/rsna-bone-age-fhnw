@@ -196,3 +196,5 @@ python3 -m venv .venv
 .venv/bin/python -m pip check
 .venv/bin/python -c 'import torch, torchvision, pandas, matplotlib, sklearn, kagglehub; print("Imports OK")'
 ```
+
+Für eine frische Linux-CPU-Umgebung mit Python 3.12 stehen die festgeschriebenen Laufzeitpakete auch als Installationsliste bereit. Die Reproduktionsprüfung dokumentiert den neuen Klon, die Prüfschritte und den Kurzlauf mit verifizierten Originalbildern. [CPU-Abhängigkeiten](../requirements-linux-cpu.txt) · [Reproduktionsnachweis](REPRODUCIBILITY.md)

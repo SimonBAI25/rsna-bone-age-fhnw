@@ -1,0 +1,79 @@
+# RSNA Bone Age
+
+FHNW · BSc Business Artificial Intelligence · Deep Learning · Herbstsemester 2026
+
+## Forschungsfrage und Ergebnis
+
+Wie genau lässt sich das Knochenalter aus einer Handröntgenaufnahme schätzen? Wir vergleichen ein eigenes CNN und ein vortrainiertes ResNet18 mit einer konstanten Schätzung aus den Trainingsdaten. Das anhand der Validierung gewählte CNN erreichte auf 1'892 Testbildern einen mittleren absoluten Fehler von **16,17 Monaten**. ResNet18 lag bei **23,17 Monaten**, der Trainingsmedian bei **32,90 Monaten**. Die Fehler waren in den jüngsten und ältesten Gruppen deutlich grösser. [Testbericht](TEST_EVALUATION.md#ergebnis-auf-dem-testsplit) · [Messdaten](results/test_metrics.json)
+
+## Datensatz und Aufteilung
+
+Kaggle-Version 2 des RSNA-Bone-Age-Datensatzes liefert **12'611** Handröntgenbilder als Graustufen-PNG und eine CSV mit Bild-ID, Knochenalter in Monaten und dem booleschen Feld `male`. Der vollständige Audit bestätigte die Zuordnung und Lesbarkeit aller 12'611 Bild-Label-Paare sowie unterschiedliche Datei-Prüfsummen. Von den Fällen liegen 9'441 zwischen 84 und unter 180 Monaten. Die Anteile für `male=False` und `male=True` betragen 45,8 % beziehungsweise 54,2 %. [Datensatz](https://www.kaggle.com/datasets/kmader/rsna-bone-age/versions/2) · [Datenaudit](DATASET_AUDIT.md) · [Verteilung](DATASET_EDA.md#altersverteilung-und-untergruppen)
+
+![Altersverteilung nach der CSV-Variable male und Verteilung der Bildabmessungen](figures/dataset_distributions.png)
+
+Die Aufteilung mit Seed `42` reserviert 70 % fürs Lernen und je 15 % für Modellwahl und Test. Die feste CSV enthält 8'827 Trainings-, 1'892 Validierungs- und 1'892 Test-IDs. Stratifiziert wurde gemeinsam nach 36-Monats-Bändern und `male`. Breite Bänder mindern die Gefahr leerer Gruppen bei seltenen Alterswerten. Der Split ist auf Bildebene disjunkt. Patienten-IDs fehlen, weshalb mehrere Aufnahmen derselben Person und visuelle Beinahe-Duplikate unklar bleiben. [Split-Methode und Fallzahlen](DATASET_SPLIT.md) · [Split-IDs](../configs/splits/rsna_v2.csv)
+
+## Vorverarbeitung und Augmentation
+
+Beide Netze skalieren die längere Bildseite bilinear auf 224 Pixel und ergänzen die kürzere Seite mit symmetrischen Rändern. Das Seitenverhältnis und der Bildausschnitt bleiben erhalten. Das CNN erhält einen Graustufenkanal. ResNet18 erhält drei Kopien des Kanals mit ImageNet-Normalisierung. Das Modell verwendet das Bild als Eingabe. `male` dient der Aufteilung und der Fehleranalyse. [Bildpipeline](DATA_PIPELINE.md#bildvorverarbeitung) · [Konfiguration](../configs/image_preprocessing.toml)
+
+Die implementierte Augmentation simuliert leichte Lage- und Helligkeitsunterschiede mit Rotationen von −5° bis +5° und einem Helligkeitsfaktor von 0,95 bis 1,05. Der Bildausschnitt bleibt bei der Rotation erhalten. Eine lokale Bildvorschau und reproduzierbare Batch-Tests prüfen beide Transformationen. Die vier Vergleichsläufe verwendeten die gemeinsame Einstellung `augment = false`. Damit lassen sich die beiden untersuchten Trainingsparameter einzeln vergleichen. [Augmentation und Vorschau](DATA_PIPELINE.md#augmentation-im-training) · [Augmentationstests](../tests/test_data_augmentation.py)
+
+## Modelle, Loss und Kennzahlen
+
+- **Trainingsmedian.** Die konstante Vorhersage von 132 Monaten stammt aus den Trainingslabels. Sie minimiert den absoluten Trainingsfehler unter konstanten Schätzungen. [Baseline](BASELINE.md)
+- **Eigenes CNN.** Vier Blöcke aus 3×3-Faltung, Batch-Normalisierung, ReLU und Max-Pooling erhöhen die Kanalzahl von 16 auf 128. Adaptives 2×2-Pooling erhält grobe Ortsinformation bei kleiner Eingabe für den linearen Regressionskopf. Alle 97'905 Parameter sind trainierbar. [Architektur und Tensorformen](MODELS_AND_TRAINING.md#eigenes-cnn)
+- **ResNet18.** Die ImageNet-vortrainierten Faltungen können allgemeine Kanten- und Texturmerkmale liefern. Der Backbone bleibt eingefroren. Ein linearer Regressionskopf ersetzt den Klassifikationskopf und trainiert 513 Parameter. [Transfermodell](MODELS_AND_TRAINING.md#vortrainiertes-resnet18) · [Torchvision-Referenz](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html)
+
+Der Huber-Loss wächst für kleine Residuen quadratisch und ab 12 Monaten linear. Die Jahresschwelle verbindet eine feine Gewichtung kleiner Abweichungen mit geringerem Einfluss grosser Fehler auf die Gradienten. AdamW, höchstens 20 Epochen und fünf Epochen Geduld beim Early Stopping bildeten die gemeinsame Trainingsgrundlage. Der **MAE** lässt sich direkt als durchschnittliche absolute Abweichung in Monaten lesen. Der **RMSE** gewichtet grosse Abweichungen stärker. Der Validierungs-MAE entscheidet über den besten Checkpoint. [Trainingskonfiguration](../configs/training.toml) · [Loss-Begründung](MODELS_AND_TRAINING.md#trainingsablauf-und-loss) · [Metriken](BASELINE.md#kennzahlen)
+
+## Modellvergleich und Parameterstudie
+
+Die Referenzen verwendeten Lernrate 0,001 und Batchgrösse 32. Zwei kontrollierte Versuche änderten beim CNN je eine Einstellung. Alle vier Läufe verwendeten dieselbe Datenprüfsumme, denselben Seed und eine Tesla T4. [Versuchsplan und Run-IDs](EXPERIMENTS.md) · [Konfiguration](../configs/experiments.toml)
+
+| Lauf | Bester Validierungs-MAE | Validierungs-RMSE | Beste Epoche | Laufzeit |
+| --- | ---: | ---: | ---: | ---: |
+| CNN-Referenz | 16,02 | 21,47 | 15 | 8 min 34 s |
+| ResNet18-Referenz | 23,03 | 28,65 | 20 | 10 min 42 s |
+| CNN, Lernrate 0,0003 | 17,89 | 23,84 | 19 | 7 min 43 s |
+| CNN, Batchgrösse 16 | **15,38** | **20,41** | 19 | 7 min 40 s |
+
+Die kleinere Lernrate erhöhte den besten Validierungs-MAE um 1,86 Monate. Die kleinere Batchgrösse senkte ihn um 0,64 Monate. Pro Einstellung wurde ein Lauf gemessen. Diese Unterschiede beschreiben die beobachteten Läufe. Das CNN mit Batchgrösse 16 hatte den tiefsten Validierungs-MAE und wurde vor der Testauswertung festgeschrieben. [Auswahlregel](EXPERIMENTS.md#auswahl-vor-der-testevaluation) · [Versionierte Checkpoint-Auswahl](../configs/final_selection.json)
+
+![Lernkurven des ausgewählten CNN mit Trainings- und Validierungs-MAE sowie Huber-Loss](figures/cnn_learning_curves.png)
+
+Beim gewählten CNN sank der Trainings-MAE bis Epoche 20 leicht weiter, während der Validierungs-MAE von 15,38 auf 18,86 stieg. Die Auswahl der Epoche 19 folgt deshalb dem Validierungs-MAE. Beim eingefrorenen ResNet18 sanken Trainings- und Validierungs-MAE bis zur letzten Epoche auf 23,02 und 23,03 Monate. [ResNet18-Lernkurven](figures/resnet18_learning_curves.png) · [CNN-Epochenprotokoll](results/cnn-batch-size-nw7s2zo4-epochs.csv) · [ResNet18-Epochenprotokoll](results/resnet18-reference-6skqv5yb-epochs.csv)
+
+### Abschliessender Test
+
+| Modell | Testbilder | MAE (Monate) | RMSE (Monate) |
+| --- | ---: | ---: | ---: |
+| Trainingsmedian | 1'892 | 32,90 | 41,44 |
+| CNN mit Batchgrösse 16 | 1'892 | **16,17** | **20,63** |
+| ResNet18 mit eingefrorenem Backbone | 1'892 | 23,17 | 28,52 |
+
+Das ausgewählte CNN lag beim Test-MAE **50,8 % unter der Median-Baseline** und **6,99 Monate unter ResNet18**. Die Auswertung verwendete die vorher festgeschriebenen Checkpoints und dieselben Test-IDs. Die Metriken wurden aus den archivierten Einzelvorhersagen nachgerechnet. [Testprotokoll](results/test_metrics.json) · [Einzelvorhersagen](results/test_predictions.csv)
+
+## Fehleranalyse und Grenzen
+
+Beide Bildmodelle überschätzen die jüngsten Altersbänder und unterschätzen die ältesten im Mittel. Beim CNN liegen die mittleren Residuen bei +47,57 Monaten unter 36 Monaten und bei −32,17 Monaten ab 216 Monaten. Im ältesten Band liegen nur 14 Fälle vor. Der CNN-MAE beträgt 19,39 Monate bei `male=False` und 13,45 Monate bei `male=True`. Die beiden Gruppen haben unterschiedliche Altersverteilungen. Die Detailanalyse weist Fallzahlen und Messwerte je Alter und `male` aus. [Residuen und Untergruppen](ERROR_ANALYSIS.md) · [Gruppenmetriken](results/test_subgroup_metrics.csv)
+
+Die sechs reproduzierbar ausgewählten Röntgenbeispiele zeigen unter anderem kontrastarme Aufnahmen und ein helles Objekt über dem Handgelenk. Solche Aufnahmeunterschiede und die geringe Vertretung extremer Alterswerte sind mögliche Einflüsse. Aus den Beispielen lassen sich keine Ursachen nachweisen. Die Aussagekraft beschränkt sich auf den Testsplit dieses Datensatzes. Eine klinische Übertragung erfordert externe Daten und eine Prüfung der Referenzlabels. [Fallauswahl, Bildbeispiele und Reproduktion](ERROR_ANALYSIS.md#auffällige-fälle)
+
+## Nachweise für die Bewertung
+
+| Kriterium | Nachweis |
+| --- | --- |
+| Datensatzanalyse | [Verteilung, Beispiele und Imbalancen](DATASET_EDA.md) |
+| Datenaufbereitung und Splitting | [Stratifizierung](DATASET_SPLIT.md) und [Bildpipeline](DATA_PIPELINE.md) |
+| Wahl und Begründung der Metriken | [MAE und RMSE](BASELINE.md#kennzahlen) |
+| Data Augmentation | [Strategie und Reproduktion](DATA_PIPELINE.md#augmentation-im-training) |
+| Lossfunktion | [Huber-Loss](MODELS_AND_TRAINING.md#trainingsablauf-und-loss) |
+| Bestehendes Modell | [ResNet18 und ImageNet-Gewichte](MODELS_AND_TRAINING.md#vortrainiertes-resnet18) |
+| Eigenes Modell-Design | [CNN-Blöcke und Tensorformen](MODELS_AND_TRAINING.md#eigenes-cnn) |
+| Performanceanalyse | [Lernkurven und Testergebnis](#modellvergleich-und-parameterstudie) |
+| Parameterstudie | [Zwei kontrollierte Einzelvergleiche](EXPERIMENTS.md#parameterstudie) |
+| Fehleranalyse | [Residuen, Fälle und Untergruppen](ERROR_ANALYSIS.md) |
+
+Die erneute Prüfung aus einem frischen CPU-Klon reproduzierte den Datensplit, die Modellwahl und die Tabellen der Fehleranalyse. [Reproduktionsnachweis](REPRODUCIBILITY.md)

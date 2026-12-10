@@ -1,0 +1,99 @@
+{
+  "tested_revision": "d7d1050f98df63696ed2c1ddf140210bc4587cb9",
+  "python": "3.12.14",
+  "platform": "Linux x86_64",
+  "packages": {
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "Pillow": "13.0.0",
+    "requests": "2.34.2",
+    "scikit-learn": "1.9.1",
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "urllib3": "2.8.0"
+  },
+  "pip_check": "No broken requirements found.",
+  "unittest": {
+    "ran": 14,
+    "result": "passed"
+  },
+  "validation_baseline": {
+    "model": "median_baseline",
+    "dataset": "kmader/rsna-bone-age/versions/2",
+    "split": "validation",
+    "labels_sha256": "9459296c0fca3e3cd908e79002914d0d90c7f5e46936eefd34b11261468ce209",
+    "split_sha256": "c02c455b6f2a42ebd8c8ec4e94e54792521911da7c8a9b621a961c0f2e1e26cd",
+    "n_train": 8827,
+    "n_validation": 1892,
+    "prediction_months": 132.0,
+    "mae_months": 32.73625792811839,
+    "rmse_months": 41.25070952045314
+  },
+  "split_counts": {
+    "train": 8827,
+    "validation": 1892,
+    "test": 1892
+  },
+  "split_sha256": "c02c455b6f2a42ebd8c8ec4e94e54792521911da7c8a9b621a961c0f2e1e26cd",
+  "smoke_sample_archive": {
+    "file": "RSNA_Colab_Stichprobe.zip",
+    "sha256": "e93f336798d84e1b6957a06e9bf5d51c0f581fff565eda798949f0e986759bb8"
+  },
+  "cpu_smoke": {
+    "dataset": "kmader/rsna-bone-age/versions/2",
+    "device": "cpu",
+    "gpu": null,
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "cuda_build": null,
+    "seed": 42,
+    "batch_size": 4,
+    "data_source": "sample_zip",
+    "models": {
+      "cnn": {
+        "train_n": 4,
+        "validation_n": 4,
+        "checkpoint_reloaded": true,
+        "mae_months": 127.50076901447028,
+        "rmse_months": 138.81257705818234
+      },
+      "resnet18": {
+        "train_n": 4,
+        "validation_n": 4,
+        "checkpoint_reloaded": true,
+        "mae_months": 126.54622704535723,
+        "rmse_months": 137.78491577691858
+      }
+    },
+    "image_ids": {
+      "train": [
+        9382,
+        5263,
+        3631,
+        7944
+      ],
+      "validation": [
+        1385,
+        1389,
+        1390,
+        1391
+      ]
+    },
+    "png_sha256": {
+      "9382": "3944a3e8cd14e8da2da25b1dae19d7168dec5663c0bc4381dadbd4a835b79256",
+      "5263": "5236533e53c9e074f3b7d9497378ae17e1711a9b0a5387a7e5e4bb2532ca77d5",
+      "3631": "0392b97e779a7d90631954d937d61765c32640e1fcca7f24a73d92cdd1d757dd",
+      "7944": "1345318e11e671652416af3aba143c5c33a18b0a4e4c112ba96c3bf341c7c772",
+      "1385": "8f92635a05ccd3684ebf0d25349dba81704f3065892d787a4b46c1c584c412bf",
+      "1389": "82db291fd2823732560e343a092185564eef7887b9a5e45d2e12d297078585e2",
+      "1390": "2df66b61c8da21da14d46312e138f643722b55835d74077cfc03d71a9f843649",
+      "1391": "3f4cdb1b2e4781a52692a82ed94499d0df8155f77f07d55bb4b0018e0713bb44"
+    }
+  },
+  "matching_files": [
+    "configs/final_selection.json",
+    "docs/results/test_subgroup_metrics.csv",
+    "docs/results/test_residual_examples.csv"
+  ]
+}

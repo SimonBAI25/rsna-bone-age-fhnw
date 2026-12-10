@@ -9,7 +9,8 @@ Wir untersuchen, wie gut Handröntgenbilder zur Schätzung des Knochenalters in 
 | Gesucht | Hier findest du es |
 | --- | --- |
 | Projektplanung und Bewertungsnachweise | [Projektplan](docs/PROJECT_PLAN.md) · [Kanban-Board](https://github.com/users/SimonBAI25/projects/3/views/2) · [Arbeitsregeln](AGENTS.md) |
-| Einrichtung | [Setup-Guide für Windows und Colab](docs/SETUP_GUIDE.md) |
+| Projektbericht und Abgabe | [Wissenschaftlicher Bericht](docs/PROJECT_REPORT.md) · [Abgabecheckliste](docs/SUBMISSION_CHECKLIST.md) |
+| Einrichtung und Reproduktion | [Setup-Guide für Windows und Colab](docs/SETUP_GUIDE.md) · [Verifizierter frischer Klon](docs/REPRODUCIBILITY.md) |
 | Originalbilder und Alterslabels | [Kaggle-Datensatz, Version 2](https://www.kaggle.com/datasets/kmader/rsna-bone-age/versions/2) · [Datenprüfung](docs/DATASET_AUDIT.md) · [Datensatzanalyse](docs/DATASET_EDA.md) |
 | Bild-IDs für Training, Validierung und Test | [Split-Datei](configs/splits/rsna_v2.csv) · [Aufteilung erklärt](docs/DATASET_SPLIT.md) |
 | Colab-Pakete für Training und Validierung | [FHNW-Dateiablage](#fhnw-dateiablage) · [ZIP-Erstellung und Upload](docs/EXPERIMENTS.md#daten-und-durchführung-in-colab) |

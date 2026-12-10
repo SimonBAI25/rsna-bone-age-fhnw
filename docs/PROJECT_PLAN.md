@@ -18,7 +18,7 @@ Für `kmader/rsna-bone-age/versions/2` wurden 12'611 eindeutige Bild-Label-Paare
 
 ## Nachweise für das FHNW-Bewertungsraster
 
-Das Bewertungsraster für Deep Learning HS 2026 umfasst **100 reguläre Punkte** und **5 optionale Bonuspunkte**. Für die Regression stellen Altersintervalle die Verteilung dar, die das Raster als Klassenverteilung bezeichnet. Die Fehleranalyse verwendet vorzeichenbehaftete Abweichungen in Monaten. Der Bericht verlinkt pro Kriterium die passende Grafik, Tabelle oder Code-Stelle. [Bericht](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/22) · [Abgabereview](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/24)
+Das Bewertungsraster für Deep Learning HS 2026 umfasst **100 reguläre Punkte** und **5 optionale Bonuspunkte**. Für die Regression stellen Altersintervalle die Verteilung dar, die das Raster als Klassenverteilung bezeichnet. Die Fehleranalyse verwendet vorzeichenbehaftete Abweichungen in Monaten. Der Bericht verlinkt pro Kriterium die passende Grafik, Tabelle oder Code-Stelle. [Projektbericht](PROJECT_REPORT.md) · [Abgabecheckliste](SUBMISSION_CHECKLIST.md) · [Abgabereview](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/24)
 
 | Kriterium | Punkte | Geplanter Nachweis | Issues |
 | --- | --- | --- | --- |
