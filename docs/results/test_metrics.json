@@ -1,0 +1,34 @@
+{
+  "dataset": "kmader/rsna-bone-age/versions/2",
+  "split": "test",
+  "split_sha256": "c02c455b6f2a42ebd8c8ec4e94e54792521911da7c8a9b621a961c0f2e1e26cd",
+  "labels_sha256": "9459296c0fca3e3cd908e79002914d0d90c7f5e46936eefd34b11261468ce209",
+  "selection_sha256": "e05452bd09b9ca71e34c552134c2c1e3ce1b5121f4b20240440708bc6bd2df16",
+  "device": "cpu",
+  "torch": "2.15.0+cpu",
+  "torchvision": "0.29.2+cpu",
+  "models": {
+    "median_baseline": {
+      "n": 1892,
+      "mae_months": 32.90380549682875,
+      "rmse_months": 41.43854820038466,
+      "prediction_months": 132.0
+    },
+    "cnn": {
+      "n": 1892,
+      "mae_months": 16.174891844864376,
+      "rmse_months": 20.625354841130914,
+      "run_id": "cnn-batch-size-nw7s2zo4",
+      "checkpoint_sha256": "4cb0247a18a83a94fec916c2bd90d8ba412867a1c2e9a0b74be72edbbcff81d2",
+      "best_epoch": 19
+    },
+    "resnet18": {
+      "n": 1892,
+      "mae_months": 23.166220560134338,
+      "rmse_months": 28.524131770784788,
+      "run_id": "resnet18-reference-6skqv5yb",
+      "checkpoint_sha256": "916af11d5e3c108f50d4aec7fba60ae4c0820229bdd6ddde0e71fd55a6cf7aaa",
+      "best_epoch": 20
+    }
+  }
+}

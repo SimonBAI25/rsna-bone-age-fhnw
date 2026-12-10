@@ -24,13 +24,25 @@ Entpacke `training/best.pt` aus `cnn-batch-size-nw7s2zo4.zip` und `resnet18-refe
 
 ```bash
 .venv/bin/python -m src.evaluation.holdout \
-  --cnn-checkpoint runs/cnn-selected/training/best.pt \
-  --resnet18-checkpoint runs/resnet18-reference/training/best.pt \
+  --cnn-checkpoint runs/cnn-batch-size-nw7s2zo4/training/best.pt \
+  --resnet18-checkpoint runs/resnet18-reference-6skqv5yb/training/best.pt \
   --output-dir artifacts/test_evaluation
 ```
 
 Das Skript prüft die Checkpoints und PNG-Prüfsummen und verwendet für alle Modelle dieselben 1'892 Test-IDs ohne Augmentation. `metrics.json` enthält Fallzahl, MAE und RMSE in Monaten sowie die Checkpoint-Referenzen. `predictions.csv` enthält pro Bild das Label und die drei Vorhersagen für die Fehleranalyse. Sichere beide Dateien zusammen mit der versionierten Modellwahl. [Testevaluation](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/18)
 
+## Ergebnis auf dem Testsplit
+
+Am 10. Dezember 2026 wurden die festgeschriebenen Modellstände auf denselben 1'892 Testbildern ausgewertet. Beide Checkpoints und alle Test-PNGs stimmten mit ihren hinterlegten SHA-256-Prüfsummen überein. Die Inferenz lief auf der CPU mit PyTorch `2.15.0+cpu` und torchvision `0.29.2+cpu`. [Modellwahl](../configs/final_selection.json) · [Messprotokoll](results/test_metrics.json)
+
+| Modell | Testbilder | MAE (Monate) | RMSE (Monate) |
+| --- | ---: | ---: | ---: |
+| Trainingsmedian (132 Monate) | 1'892 | 32,90 | 41,44 |
+| CNN mit Batchgrösse 16 | 1'892 | **16,17** | **20,63** |
+| ResNet18 mit eingefrorenem Backbone | 1'892 | 23,17 | 28,52 |
+
+Das CNN erzielte den tiefsten MAE und RMSE auf dem Testsplit. Sein MAE lag 16,73 Monate bzw. 50,8 % unter der Median-Baseline und 6,99 Monate unter ResNet18. [Einzelvorhersagen](results/test_predictions.csv) · [Fehleranalyse](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/19)
+
 ## Funktionsprüfung
 
-`python -m unittest discover -s tests -v` prüft unter anderem die Auswahlregel, die Sperre vor fehlender Auswahl, die Checkpoint-Prüfung und die Ausgabe beider Modelle anhand künstlicher Bilder. Die Testauswertung mit den echten Daten folgt nach der Modellwahl.
+Alle 14 automatisierten Tests bestanden mit `python -m unittest discover -s tests -v`. Der Kaggle-Abruf wurde für die Testbilder in mehrere parallele Gruppen aufgeteilt. Beim realen Lauf wurden danach die 1'892 exportierten IDs und Labels gegen Split und Audit abgeglichen. MAE und RMSE wurden unabhängig aus den Einzelvorhersagen nachgerechnet und stimmten mit dem Messprotokoll überein.

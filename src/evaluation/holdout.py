@@ -5,6 +5,7 @@ import csv
 import hashlib
 import json
 import tomllib
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from statistics import median
 from tempfile import TemporaryDirectory
@@ -63,25 +64,42 @@ def stage_test_data(selection, splits, data_dir, archive_path):
             source = resolve_archive(session)
     with open_bundle(source, 16 * 1024**2) as archive:
         label_bytes = archive.read(LABEL_FILE)
-        if hashlib.sha256(label_bytes).hexdigest() != selection["labels_sha256"]:
-            raise ValueError("The archive label checksum differs from the frozen selection.")
-        _, _, _, labels, duplicates, invalid = read_labels(label_bytes)
-        if duplicates or invalid or set(labels) != set(records):
-            raise ValueError("The labels differ from the audited image IDs.")
-        train_median = float(median(labels[image_id]["boneage"] for image_id in splits["train"]))
-        if train_median != selection["baseline"]["prediction_months"]:
-            raise ValueError("The frozen baseline differs from the training median.")
         rows = [records[image_id] for image_id in splits["test"]]
         rows.sort(key=lambda row: archive.getinfo(row["path"]).header_offset)
-        (data_dir / image_path(0).parent).mkdir(parents=True)
-        (data_dir / LABEL_FILE).write_bytes(label_bytes)
-        for index, row in enumerate(rows, start=1):
-            png = archive.read(row["path"])
-            if hashlib.sha256(png).hexdigest() != row["sha256"]:
-                raise ValueError(f"Test PNG {row['id']} differs from the audit.")
-            (data_dir / image_path(row["id"])).write_bytes(png)
-            if index % 256 == 0 or index == len(rows):
-                print(f"Verified {index}/{len(rows)} test PNGs", flush=True)
+
+    if hashlib.sha256(label_bytes).hexdigest() != selection["labels_sha256"]:
+        raise ValueError("The archive label checksum differs from the frozen selection.")
+    _, _, _, labels, duplicates, invalid = read_labels(label_bytes)
+    if duplicates or invalid or set(labels) != set(records):
+        raise ValueError("The labels differ from the audited image IDs.")
+    train_median = float(median(labels[image_id]["boneage"] for image_id in splits["train"]))
+    if train_median != selection["baseline"]["prediction_months"]:
+        raise ValueError("The frozen baseline differs from the training median.")
+
+    (data_dir / image_path(0).parent).mkdir(parents=True)
+    (data_dir / LABEL_FILE).write_bytes(label_bytes)
+
+    def stage_group(group):
+        with open_bundle(source, 4 * 1024**2) as archive:
+            for row in group:
+                png = archive.read(row["path"])
+                if hashlib.sha256(png).hexdigest() != row["sha256"]:
+                    raise ValueError(f"Test PNG {row['id']} differs from the audit.")
+                (data_dir / image_path(row["id"])).write_bytes(png)
+        return len(group)
+
+    # Keep archive reads local to each worker and preserve sequential access within each group.
+    workers = 1 if isinstance(source, Path) else 12
+    group_size = (len(rows) + workers - 1) // workers
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        jobs = [
+            executor.submit(stage_group, rows[start : start + group_size])
+            for start in range(0, len(rows), group_size)
+        ]
+        verified = 0
+        for job in as_completed(jobs):
+            verified += job.result()
+            print(f"Verified {verified}/{len(rows)} test PNGs", flush=True)
     return labels
 
 
