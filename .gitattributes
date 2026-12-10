@@ -1,1 +1,2 @@
 configs/splits/rsna_v2.csv text eol=lf
+configs/final_selection.json text eol=lf

@@ -14,6 +14,10 @@ Das Semesterprogramm nennt den Moodle-Upload am 18. Dezember und verweist für d
 
 ## Teamprüfung
 
+- [ ] Im privaten Abgabepaket `05_Fehleranalyse/Fallbeispiele.png` öffnen und alle sechs IDs mit der [Falltabelle](results/test_residual_examples.csv) abgleichen. Bei verlinkten Dateien den Lesezugriff aus Sicht der Bewertenden prüfen.
+- [ ] Die [Augmentationsvorschau](DATA_PIPELINE.md#augmentation-im-training) im zulässigen Format beilegen und anhand der Kursvorgabe klären, ob ein zusätzlicher Trainingsvergleich verlangt ist.
+- [ ] Für den optionalen Bonus die [Grad-CAM-Grafik](ERROR_ANALYSIS.md#reproduktion) mit dem gewählten Checkpoint erzeugen, prüfen und die drei Fälle im Bericht interpretieren.
+
 - [x] Der Projektbericht verlinkt den Nachweis zu allen zehn regulären Bewertungskriterien. [Bericht](PROJECT_REPORT.md#nachweise-für-die-bewertung)
 - [x] Finale Modellwahl, Testwerte und Fallanalysen sind auffindbar. [Testbericht](TEST_EVALUATION.md) · [Fehleranalyse](ERROR_ANALYSIS.md)
 - [x] Ein frischer Klon hat Split, Modellwahl, Trainingsmedian und Gruppenmetriken reproduziert. Beide Modelle bestanden den CPU-Kurzlauf. [Prüfnachweis](REPRODUCIBILITY.md)

@@ -9,12 +9,15 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import torch
+from torch.nn import functional as F
 from matplotlib.figure import Figure
 from PIL import Image
 
 from src.data.archive import archive_session, resolve_archive
 from src.data.audit import open_bundle
-from src.data.dataset import MODEL_NAMES
+from src.data.dataset import MODEL_NAMES, get_preprocessing
+from src.training.train import load_best_model
 from src.data.paths import PROJECT_ROOT
 from src.data.split import AGE_EDGES, AUDIT_PATH, load_split_ids, read_audit
 from src.evaluation.metrics import regression_metrics
@@ -132,7 +135,30 @@ def plot_group_mae(summary, destination):
     figure.savefig(destination, dpi=155)
 
 
-def plot_examples(examples, destination, archive_path):
+def cnn_gradcam(model, image):
+    """Explain one scalar age prediction at the last CNN feature block."""
+    with torch.no_grad():
+        features = model.features(image.unsqueeze(0))
+    features.requires_grad_()
+    age = model.head(model.pool(features).flatten(1)).squeeze()
+    gradient, = torch.autograd.grad(age, features)
+    weights = gradient.mean(dim=(2, 3), keepdim=True)
+    positive = (weights * features).sum(dim=1, keepdim=True).relu()
+    heat = F.interpolate(positive.detach(), size=image.shape[-2:], mode="bilinear", align_corners=False)
+    return age.item(), (heat[0, 0] / heat.max().clamp_min(1e-12)).numpy()
+
+
+def plot_examples(examples, destination, archive_path, cnn_checkpoint=None):
+    if cnn_checkpoint is not None:
+        selection = json.loads(SELECTION_PATH.read_bytes())
+        run = selection["validation_runs"][selection["selected"]["cnn"]]
+        with cnn_checkpoint.open("rb") as source:
+            if hashlib.file_digest(source, "sha256").hexdigest() != run["checkpoint_sha256"]:
+                raise ValueError("Expected the frozen CNN checkpoint " + run["run_id"])
+        model, _ = load_best_model(cnn_checkpoint)
+        preprocess = get_preprocessing("cnn")
+        cam_figure = Figure(figsize=(10.5, 7.5), layout="constrained")
+        originals, overlays = cam_figure.subplots(2, len(CASE_LABELS))
     if archive_path is None:
         with archive_session() as session:
             archive_path = resolve_archive(session)
@@ -146,6 +172,19 @@ def plot_examples(examples, destination, archive_path):
             if hashlib.sha256(contents).hexdigest() != record["sha256"]:
                 raise ValueError(f"Test PNG {row.id} differs from the audit.")
             with Image.open(io.BytesIO(contents), formats=["PNG"]) as image:
+                if cnn_checkpoint is not None and row.model == "cnn":
+                    tensor = preprocess(image)
+                    age, heat = cnn_gradcam(model, tensor)
+                    if not math.isclose(age, row.prediction_months, abs_tol=0.001):
+                        raise ValueError(f"CNN prediction mismatch for image {row.id}")
+                    column = list(CASE_LABELS).index(row.case)
+                    for panel in (originals[column], overlays[column]):
+                        panel.imshow(tensor[0].numpy(), cmap="gray", vmin=0, vmax=1)
+                        panel.set(xticks=[], yticks=[])
+                    originals[column].set_title(f"{CASE_LABELS[row.case]} · ID {row.id}", fontsize=10)
+                    originals[column].set_xlabel(f"Label {row.boneage_months} · Prognose {age:.1f} Monate")
+                    overlays[column].imshow(heat, cmap="inferno", alpha=0.75 * heat, vmin=0, vmax=1)
+                    overlays[column].set_xlabel("Grad-CAM" if heat.any() else "Keine positive Aktivierung")
                 preview = image.convert("L")
                 preview.thumbnail((650, 650))
                 axis.imshow(preview, cmap="gray", vmin=0, vmax=255)
@@ -156,12 +195,15 @@ def plot_examples(examples, destination, archive_path):
             )
             axis.set(xticks=[], yticks=[])
     figure.savefig(destination, dpi=175)
+    if cnn_checkpoint is not None:
+        cam_figure.savefig(destination.with_name("cnn_gradcam.png"), dpi=175)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "artifacts/error_analysis")
     parser.add_argument("--examples", action="store_true", help="Also render audited X-ray examples locally")
+    parser.add_argument("--cnn-checkpoint", type=Path, help="Render examples and Grad-CAM with the frozen CNN best.pt")
     parser.add_argument("--archive", type=Path, help="Optional local Kaggle ZIP for the X-ray examples")
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -172,8 +214,8 @@ def main():
     examples.to_csv(args.output_dir / "residual_examples.csv", index=False)
     plot_residuals(predictions, args.output_dir / "test_residuals.png")
     plot_group_mae(summary, args.output_dir / "test_group_mae.png")
-    if args.examples:
-        plot_examples(examples, args.output_dir / "residual_examples.png", args.archive)
+    if args.examples or args.cnn_checkpoint is not None:
+        plot_examples(examples, args.output_dir / "residual_examples.png", args.archive, args.cnn_checkpoint)
     print(f"Analyzed {len(predictions)} test cases. Results: {args.output_dir}")
 
 

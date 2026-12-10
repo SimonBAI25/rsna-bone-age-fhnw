@@ -133,6 +133,7 @@ class HoldoutTest(unittest.TestCase):
                 "--comparison-zip", str(comparison_zip), "--output", str(selection_path),
             ]):
                 selection_main()
+            self.assertNotIn(b"\r", selection_path.read_bytes())
             with self.assertRaisesRegex(ValueError, "cnn checkpoint"):
                 evaluate_holdout(selection_path, {"cnn": paths["resnet18"]}, output_dir, archive_path=archive_path)
             audit.assert_not_called()

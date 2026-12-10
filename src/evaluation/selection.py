@@ -112,7 +112,7 @@ def main():
     with ZipFile(args.comparison_zip) as archive:
         selection = select_models(baseline, reports, archive.read(MANIFEST_FILE))
     contents = json.dumps(selection, indent=2, allow_nan=False) + "\n"
-    with args.output.open("x", encoding="utf-8") as output:
+    with args.output.open("x", encoding="utf-8", newline="\n") as output:
         output.write(contents)
     print(f"Selection saved to {args.output}")
     for name in selection["selected"].values():

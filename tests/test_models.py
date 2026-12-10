@@ -3,9 +3,25 @@ import unittest
 import torch
 
 from src.models.bone_age import build_model
+from src.evaluation.error_analysis import cnn_gradcam
 
 
 class BoneAgeModelsTest(unittest.TestCase):
+    def test_gradcam_preserves_prediction_and_handles_zero_gradients(self):
+        model = build_model("cnn").eval()
+        image = torch.rand(1, 224, 224)
+        with torch.no_grad():
+            model.head.weight.fill_(0.1)
+        age, heat = cnn_gradcam(model, image)
+        self.assertAlmostEqual(age, model(image.unsqueeze(0)).item(), places=5)
+        self.assertEqual(heat.shape, (224, 224))
+        self.assertGreaterEqual(heat.min(), 0)
+        self.assertEqual(heat.max(), 1)
+        with torch.no_grad():
+            model.head.weight.zero_()
+        _, heat = cnn_gradcam(model, image)
+        self.assertFalse(heat.any())
+
     def test_cnn_predicts_one_scalar_and_backpropagates(self):
         model = build_model("cnn")
         for batch_size in (1, 2):

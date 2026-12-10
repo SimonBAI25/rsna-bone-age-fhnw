@@ -38,6 +38,16 @@ Die beiden Gruppen unterscheiden sich im medianen Knochenalter (120 bzw. 150 Mon
 
 ## Reproduktion
 
+Für die Bilder muss das [Audit-Manifest](DATASET_AUDIT.md) unter `artifacts/dataset_audit_full.json` liegen. Für Grad-CAM zusätzlich `training/best.pt` aus dem Ergebnis-ZIP von `cnn-batch-size-nw7s2zo4` entpacken. Beispiel für Windows mit lokalem Kaggle-Archiv und entpacktem Lauf unter `runs/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.evaluation.error_analysis --archive data/raw/rsna-bone-age.zip --cnn-checkpoint runs/cnn-batch-size-nw7s2zo4/training/best.pt
+```
+
+Dieser Aufruf erzeugt die sechs Bildbeispiele und zusätzlich `artifacts/error_analysis/cnn_gradcam.png`. Er prüft die Checkpoint-Prüfsumme und vergleicht jede CNN-Prognose mit dem archivierten Wert (Toleranz 0,001 Monate). Oben steht jeweils die Modelleingabe, unten die Überlagerung. Die Werte sind pro Bild auf das jeweilige Maximum normiert. Farbintensitäten sind deshalb nur innerhalb eines Bilds vergleichbar. Bei fehlender positiver Aktivierung bleibt die Aufnahme ohne Farbüberlagerung.
+
+Für die Auswertung ohne Grad-CAM unter Linux:
+
 ```bash
 .venv/bin/python -m src.evaluation.error_analysis
 .venv/bin/python -m src.evaluation.error_analysis --examples
