@@ -48,6 +48,8 @@ Beide CNN-Varianten änderten je eine Einstellung gegenüber der Referenz. Quell
 
 Pro Einstellung liegt ein Lauf mit Seed `42` vor. Die gemessenen Unterschiede beschreiben diese Läufe.
 
+Das Originalarchiv des CNN-Referenzlaufs `cnn-reference-3k2zgnys` enthält alle 20 Trainings- und Validierungsepochen. Das Laufprotokoll und die SHA-256-Prüfsumme des Checkpoints stimmen mit der archivierten Referenz überein. [Epochenprotokoll](results/cnn-reference-3k2zgnys-epochs.csv) · [Lernkurven der CNN-Referenz](figures/cnn_reference_learning_curves.png)
+
 ## Auswahl vor der Testevaluation
 
 Die vorab festgelegte Auswahlregel verwendet den niedrigsten Validierungs-MAE, danach den niedrigeren RMSE und bei weiterem Gleichstand die Reihenfolge im Versuchsplan. Am 10. Dezember 2026 wurde `cnn-batch-size-nw7s2zo4` mit **15,38 Monaten** als bestes CNN festgeschrieben. Die abschliessende Testevaluation vergleicht diesen Checkpoint mit `resnet18-reference-6skqv5yb` und dem Trainingsmedian von 132 Monaten. Die Auswahl enthält Run-IDs, beste Epochen und Checkpoint-Prüfsummen. [Versionierte Modellwahl](../configs/final_selection.json) · [Befehle für Modellwahl und Test](TEST_EVALUATION.md) · [Modellauswahl](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/17)
