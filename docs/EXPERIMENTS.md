@@ -30,12 +30,17 @@ Das Ergebnis-ZIP enthält die Run-ID, Datenprüfsumme und Einstellungen, das Epo
 | [Trainingsmedian](BASELINE.md#validierungsergebnis) | 32,74 | 41,25 | – | – |
 | [CNN-Referenz](results/cnn-reference-3k2zgnys.json) | 16,02 | 21,47 | 15 | 8 min 34 s |
 | [ResNet18-Referenz](results/resnet18-reference-6skqv5yb.json) | 23,03 | 28,65 | 20 | 10 min 42 s |
+| [CNN · Lernrate 0,0003](results/cnn-learning-rate-ey0vtolu.json) | 17,89 | 23,84 | 19 | 7 min 43 s |
 
 ![Validierungs-MAE je Epoche für beide Referenzläufe mit Trainingsmedian](figures/reference_validation_mae.png)
 
 Beide Referenzen liefen am 9. Dezember 2026 auf einer Tesla T4 über 20 Epochen. Quellrevision, Trainingskonfiguration, Datenprüfsumme und Fallzahlen stimmen überein. Die Grafik verwendet die auf drei Nachkommastellen gerundeten Validierungswerte aus der Colab-Ausgabe. Die Run-Protokolle enthalten die gemeldeten Checkpoint-Prüfsummen. [Epochenwerte](results/reference_validation_epochs.csv) · [CNN-Protokoll](results/cnn-reference-3k2zgnys.json) · [ResNet18-Protokoll](results/resnet18-reference-6skqv5yb.json)
 
 Das CNN senkte den MAE gegenüber dem Trainingsmedian um **16,71 Monate bzw. 51,1 %**. Sein Validierungs-MAE schwankte deutlich und war in Epoche 15 am niedrigsten. Beim eingefrorenen ResNet18 sank der Validierungs-MAE in jeder der 20 Epochen. Der letzte Checkpoint lag **9,70 Monate unter dem Median**. Beim gemeinsamen Epochenbudget lag der beste CNN-Checkpoint **7,01 Monate unter ResNet18** und erreichte auch den niedrigeren RMSE.
+
+## Parameterstudie
+
+Der Lauf mit Lernrate `0.0003` änderte gegenüber der CNN-Referenz nur die Lernrate. Quellrevision, Datenprüfsumme, Fallzahlen und die protokollierte T4-Umgebung stimmen überein. Der beste Validierungs-MAE lag **1,86 Monate höher** und wurde vier Epochen später erreicht. Die gemessene Laufzeit war rund 51 Sekunden kürzer. Der geplante Einzelvergleich mit Batchgrösse `16` steht aus.
 
 ## Auswahl vor der Testevaluation
 
