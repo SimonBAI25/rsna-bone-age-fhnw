@@ -13,15 +13,14 @@ Wir untersuchen, wie gut Handröntgenbilder zur Schätzung des Knochenalters in 
 | Einrichtung und Reproduktion | [Setup-Guide für Windows und Colab](docs/SETUP_GUIDE.md) · [Verifizierter frischer Klon](docs/REPRODUCIBILITY.md) |
 | Originalbilder und Alterslabels | [Kaggle-Datensatz, Version 2](https://www.kaggle.com/datasets/kmader/rsna-bone-age/versions/2) · [Datenprüfung](docs/DATASET_AUDIT.md) · [Datensatzanalyse](docs/DATASET_EDA.md) |
 | Bild-IDs für Training, Validierung und Test | [Split-Datei](configs/splits/rsna_v2.csv) · [Aufteilung erklärt](docs/DATASET_SPLIT.md) |
-| Colab-Pakete für Training und Validierung | [FHNW-Dateiablage](#fhnw-dateiablage) · [ZIP-Erstellung und Upload](docs/EXPERIMENTS.md#daten-und-durchführung-in-colab) |
+| Colab-Pakete für Training und Validierung | [Vergleichsnotebook](notebooks/03_colab_vergleich.ipynb) · [ZIP-Erstellung und Upload](docs/EXPERIMENTS.md#daten-und-durchführung-in-colab) |
 | Modelle, Ergebnisse und Testauswertung | [Modelle und Training](docs/MODELS_AND_TRAINING.md) · [Ergebnisse](docs/EXPERIMENTS.md#validierungsergebnisse) · [Laufprotokolle](docs/results/) · [Testevaluation](docs/TEST_EVALUATION.md) · [Fehleranalyse](docs/ERROR_ANALYSIS.md) |
 
-### FHNW-Dateiablage
+### Zugriff auf Daten und Projektdateien
 
-Die Dateien für das Team liegen im FHNW-Ordner **Deep Learning → Projektunterlagen**. Öffne den Ordner über die FHNW-Freigabe mit deinem Hochschulkonto.
-
-- **Trainings- und Validierungsbilder** findest du in `RSNA_Vergleich_01.zip` bis `RSNA_Vergleich_08.zip`. Wähle alle acht ZIPs gemeinsam im Colab-Notebook aus. Sie enthalten 8'827 Trainings- und 1'892 Validierungsbilder.
-- **Colab-Notebook, Labels, Split-Datei, FHNW-Unterlagen und bisherige Laufprotokolle** findest du im Paket `RSNA_Projektunterlagen.zip`. Öffne nach dem Entpacken `START_HIER.md` für den Überblick. Das Vergleichsnotebook liegt unter `02_Colab/RSNA_Colab_Vergleich.ipynb`.
-- **Ergebnis-ZIPs mit Modellgewichten** kannst du nach jedem Colab-Lauf im FHNW-Ordner unter `02_Colab/Ergebnis-ZIPs/` ablegen. Lokal kannst du sie unter `runs/` sichern. Bild-ZIPs und Gewichte bleiben ausserhalb von Git.
+- **Projektdateien auf GitHub.** Das [Abgabe-Notebook](notebooks/04_rsna_projektabgabe.ipynb), der [Quellcode](src/), die [Split-IDs](configs/splits/rsna_v2.csv) sowie die [Laufprotokolle und Testergebnisse](docs/results/) sind versioniert. Zum Öffnen ist Zugriff auf das private Repository erforderlich.
+- **Originaldaten auf Kaggle.** Bilder und Label-CSV stammen aus [RSNA Bone Age, Version 2](https://www.kaggle.com/datasets/kmader/rsna-bone-age/versions/2). Die vorbereiteten Colab-Datenpakete `RSNA_Vergleich_01.zip` bis `RSNA_Vergleich_08.zip` können anhand des [Datenaudits](docs/DATASET_AUDIT.md#prüfung-reproduzieren) und der [Anleitung zur ZIP-Erstellung](docs/EXPERIMENTS.md#daten-und-durchführung-in-colab) nachgebaut werden.
+- **FHNW-Teamablage.** In der bisherigen Projektdokumentation ist **Deep Learning → Projektunterlagen** als Ablage für die Colab-Datenpakete, `RSNA_Projektunterlagen.zip` und Ergebnis-ZIPs mit Modellgewichten genannt. Für diesen Ordner braucht ihr einen separaten FHNW-Freigabelink mit Leserechten. Bilder, Daten-ZIPs und Modellgewichte werden ausserhalb des Repositorys verwaltet.
+- **Abgabe über Moodle.** Das Jupyter-Notebook kann mit seinen gespeicherten Ergebnissen direkt hochgeladen werden. Die [Abgabecheckliste](docs/SUBMISSION_CHECKLIST.md) beschreibt die Abgabe und die optionale Beilage für die erneute Ausführung.
 
 Die interne Fertigstellung ist am **17. Dezember 2026**. Die Moodle-Abgabe folgt am **18. Dezember 2026 um 12:00 Uhr (Europe/Zurich)**.
