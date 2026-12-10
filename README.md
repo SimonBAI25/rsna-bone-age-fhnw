@@ -13,7 +13,7 @@ Wir untersuchen, wie gut Handröntgenbilder zur Schätzung des Knochenalters in 
 | Originalbilder und Alterslabels | [Kaggle-Datensatz, Version 2](https://www.kaggle.com/datasets/kmader/rsna-bone-age/versions/2) · [Datenprüfung](docs/DATASET_AUDIT.md) · [Datensatzanalyse](docs/DATASET_EDA.md) |
 | Bild-IDs für Training, Validierung und Test | [Split-Datei](configs/splits/rsna_v2.csv) · [Aufteilung erklärt](docs/DATASET_SPLIT.md) |
 | Colab-Pakete für Training und Validierung | [FHNW-Dateiablage](#fhnw-dateiablage) · [ZIP-Erstellung und Upload](docs/EXPERIMENTS.md#daten-und-durchführung-in-colab) |
-| Modelle, Ergebnisse und Testauswertung | [Modelle und Training](docs/MODELS_AND_TRAINING.md) · [Ergebnisse](docs/EXPERIMENTS.md#validierungsergebnisse) · [Laufprotokolle](docs/results/) · [Testevaluation](docs/TEST_EVALUATION.md) |
+| Modelle, Ergebnisse und Testauswertung | [Modelle und Training](docs/MODELS_AND_TRAINING.md) · [Ergebnisse](docs/EXPERIMENTS.md#validierungsergebnisse) · [Laufprotokolle](docs/results/) · [Testevaluation](docs/TEST_EVALUATION.md) · [Fehleranalyse](docs/ERROR_ANALYSIS.md) |
 
 ### FHNW-Dateiablage
 

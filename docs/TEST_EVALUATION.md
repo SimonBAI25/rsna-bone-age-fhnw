@@ -41,7 +41,7 @@ Am 10. Dezember 2026 wurden die festgeschriebenen Modellstände auf denselben 1'
 | CNN mit Batchgrösse 16 | 1'892 | **16,17** | **20,63** |
 | ResNet18 mit eingefrorenem Backbone | 1'892 | 23,17 | 28,52 |
 
-Das CNN erzielte den tiefsten MAE und RMSE auf dem Testsplit. Sein MAE lag 16,73 Monate bzw. 50,8 % unter der Median-Baseline und 6,99 Monate unter ResNet18. [Einzelvorhersagen](results/test_predictions.csv) · [Fehleranalyse](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/19)
+Das CNN erzielte den tiefsten MAE und RMSE auf dem Testsplit. Sein MAE lag 16,73 Monate bzw. 50,8 % unter der Median-Baseline und 6,99 Monate unter ResNet18. [Einzelvorhersagen](results/test_predictions.csv) · [Fehleranalyse](ERROR_ANALYSIS.md)
 
 ## Funktionsprüfung
 

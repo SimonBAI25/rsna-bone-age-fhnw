@@ -1,0 +1,7 @@
+model,run_id,case,id,boneage_months,prediction_months,residual_months
+cnn,cnn-batch-size-nw7s2zo4,over,4017,24,107.2052230834961,83.2052230834961
+cnn,cnn-batch-size-nw7s2zo4,under,14343,204,125.85009002685547,-78.14990997314453
+cnn,cnn-batch-size-nw7s2zo4,typical,11729,69,82.3442611694336,13.344261169433594
+resnet18,resnet18-reference-6skqv5yb,over,2808,9,100.52940368652344,91.52940368652344
+resnet18,resnet18-reference-6skqv5yb,under,3889,204,107.47856903076172,-96.52143096923828
+resnet18,resnet18-reference-6skqv5yb,typical,8510,84,104.43231201171875,20.43231201171875
