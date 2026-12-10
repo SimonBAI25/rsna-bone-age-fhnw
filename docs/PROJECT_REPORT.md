@@ -2,6 +2,10 @@
 
 FHNW · BSc Business Artificial Intelligence · Deep Learning · Herbstsemester 2026
 
+## Zusammenarbeit im Team
+
+Simon Manger, Thomas Bartels und Berivan Brand haben gemeinsam am Projekt gearbeitet. Wir haben uns nach dem Deep-Learning-Unterricht vor Ort getroffen, unsere Zwischenstände besprochen und Arbeitsschritte und Ergebnisse gegenseitig geprüft. Alle drei Teammitglieder haben zur Projektarbeit beigetragen.
+
 ## Forschungsfrage und Ergebnis
 
 Wie genau lässt sich das Knochenalter aus einer Handröntgenaufnahme schätzen? Wir vergleichen ein eigenes CNN und ein vortrainiertes ResNet18 mit einer konstanten Schätzung aus den Trainingsdaten. Das anhand der Validierung gewählte CNN erreichte auf 1'892 Testbildern einen mittleren absoluten Fehler von **16,17 Monaten**. ResNet18 lag bei **23,17 Monaten**, der Trainingsmedian bei **32,90 Monaten**. Die Fehler waren in den jüngsten und ältesten Gruppen deutlich grösser. [Testbericht](TEST_EVALUATION.md#ergebnis-auf-dem-testsplit) · [Messdaten](results/test_metrics.json)

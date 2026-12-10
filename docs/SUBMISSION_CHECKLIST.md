@@ -14,6 +14,8 @@ Die Moodle-Aufgabe nennt im Titel 12:00 Uhr und im Feld «Fällig» 12:30 Uhr. F
 
 ## Teamprüfung
 
+Die laufenden gegenseitigen Prüfungen sind im [Projektbericht](PROJECT_REPORT.md#zusammenarbeit-im-team) beschrieben. Die Freigabe der finalen Abgabedatei erfolgt separat.
+
 - [x] Der Projektbericht verlinkt den Nachweis zu allen zehn regulären Bewertungskriterien. [Bericht](PROJECT_REPORT.md#nachweise-für-die-bewertung)
 - [x] Finale Modellwahl, Testwerte und Fallanalysen sind auffindbar. [Testbericht](TEST_EVALUATION.md) · [Fehleranalyse](ERROR_ANALYSIS.md)
 - [x] Ein frischer Klon hat Split, Modellwahl, Trainingsmedian und Gruppenmetriken reproduziert. Beide Modelle bestanden den CPU-Kurzlauf. [Prüfnachweis](REPRODUCIBILITY.md)
@@ -29,7 +31,7 @@ Die Moodle-Aufgabe nennt im Titel 12:00 Uhr und im Feld «Fällig» 12:30 Uhr. F
 | `RSNA_Bone_Age_Projektabgabe.ipynb` | Hauptdatei für Moodle. Sechs ausgeführte Codezellen und fünf gespeicherte Grafiken. |
 | `RSNA_Bone_Age_Begleitdateien.zip` | Optionale Beilage, falls zulässig. Enthält Code, Notebook, Dokumentation und Ergebnisdateien zur erneuten Ausführung. |
 
-Das Notebook umfasst 905,423 Bytes. SHA-256 `821a2ea400717720150808d50304e5fbd56c8b1b548b0e698c0c42d76f724faf`. Quellstand der Auswertung ist `1389176` mit ergänztem Notebook und verifiziertem CNN-Referenzprotokoll. Der Abschlusstest umfasst 1’892 Bilder. MAE in Monaten beträgt 16,17 für das CNN, 23,17 für ResNet18 und 32,90 für den Trainingsmedian. [Testbericht](TEST_EVALUATION.md)
+Das Notebook umfasst 905,794 Bytes. SHA-256 `549a771082ef009b6621f50196b2be434f1fbda2a177d3a71c3b4062509574ee`. Quellstand der Auswertung ist `1389176` mit ergänztem Notebook und verifiziertem CNN-Referenzprotokoll. Der Abschlusstest umfasst 1’892 Bilder. MAE in Monaten beträgt 16,17 für das CNN, 23,17 für ResNet18 und 32,90 für den Trainingsmedian. [Testbericht](TEST_EVALUATION.md)
 
 ## Upload kontrollieren
 
