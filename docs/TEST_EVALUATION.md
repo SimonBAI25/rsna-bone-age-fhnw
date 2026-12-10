@@ -1,8 +1,8 @@
 # Abschliessende Testevaluation
 
-## Modellwahl festschreiben
+## Modellwahl reproduzieren
 
-Sobald alle vier Validierungsläufe vorliegen, führe den folgenden Befehl im Repository aus. Er gleicht Laufkonfiguration, Quellrevision und Datenprüfsummen mit dem Versuchsplan und dem Vergleichspaket ab. Verwende dieselbe Projektversion auch für die zwei ausstehenden Varianten im Colab-Notebook. [Auswahlregel](EXPERIMENTS.md#auswahl-vor-der-testevaluation)
+Die Modellwahl ist seit dem 10. Dezember 2026 versioniert. Der folgende Befehl reproduziert sie aus den vier Laufprotokollen, dem Vergleichspaket und der Median-Baseline. Für die Baseline braucht es die Original-CSV im konfigurierten Datenordner. [Auswahlregel](EXPERIMENTS.md#auswahl-vor-der-testevaluation) · [Festgeschriebene Auswahl](../configs/final_selection.json)
 
 ```bash
 .venv/bin/python -m src.evaluation.baseline
@@ -10,15 +10,17 @@ Sobald alle vier Validierungsläufe vorliegen, führe den folgenden Befehl im Re
   --comparison-zip artifacts/vergleichsdaten/RSNA_Vergleich_01.zip \
   --reports docs/results/cnn-reference-3k2zgnys.json \
             docs/results/resnet18-reference-6skqv5yb.json \
-            runs/cnn-learning-rate/experiment.json \
-            runs/cnn-batch-size/experiment.json
+            docs/results/cnn-learning-rate-ey0vtolu.json \
+            docs/results/cnn-batch-size-nw7s2zo4.json \
+  --output artifacts/final_selection_reproduced.json
+cmp configs/final_selection.json artifacts/final_selection_reproduced.json
 ```
 
-Der erste Befehl erzeugt den Baseline-Bericht aus der Original-CSV. Der zweite legt `configs/final_selection.json` mit Run-IDs, Validierungswerten und Checkpoint-Prüfsummen an. Prüfe und versioniere die Datei vor der Testevaluation. Sichere die ausgewählten Ergebnis-ZIPs ausserhalb von Git. [Modellauswahl](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/17)
+Der Vergleich prüft, ob die reproduzierte Datei mit der versionierten Auswahl übereinstimmt. [Modellauswahl](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/17)
 
 ## Test ausführen
 
-Entpacke `training/best.pt` aus dem ausgewählten CNN-ZIP und dem ResNet18-Referenz-ZIP in getrennte Ordner. Verwende deren Pfade im Befehl. Die Evaluation läuft standardmässig auf der CPU und benötigt den vollständigen [Datenaudit](DATASET_AUDIT.md). Sie liest die Testbilder aus dem fixierten Kaggle-Archiv. Falls der Download per Byte-Range scheitert, gib das lokale Originalarchiv mit `--archive PFAD_ZUM_ZIP` an.
+Entpacke `training/best.pt` aus `cnn-batch-size-nw7s2zo4.zip` und `resnet18-reference-6skqv5yb.zip` in getrennte Ordner. Verwende deren Pfade im Befehl. Die Evaluation läuft standardmässig auf der CPU und benötigt den vollständigen [Datenaudit](DATASET_AUDIT.md). Sie liest die Testbilder aus dem fixierten Kaggle-Archiv. Falls der Download per Byte-Range scheitert, gib das lokale Originalarchiv mit `--archive PFAD_ZUM_ZIP` an.
 
 ```bash
 .venv/bin/python -m src.evaluation.holdout \

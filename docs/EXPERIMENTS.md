@@ -31,6 +31,7 @@ Das Ergebnis-ZIP enthält die Run-ID, Datenprüfsumme und Einstellungen, das Epo
 | [CNN-Referenz](results/cnn-reference-3k2zgnys.json) | 16,02 | 21,47 | 15 | 8 min 34 s |
 | [ResNet18-Referenz](results/resnet18-reference-6skqv5yb.json) | 23,03 | 28,65 | 20 | 10 min 42 s |
 | [CNN · Lernrate 0,0003](results/cnn-learning-rate-ey0vtolu.json) | 17,89 | 23,84 | 19 | 7 min 43 s |
+| [CNN · Batchgrösse 16](results/cnn-batch-size-nw7s2zo4.json) | 15,38 | 20,41 | 19 | 7 min 40 s |
 
 ![Validierungs-MAE je Epoche für beide Referenzläufe mit Trainingsmedian](figures/reference_validation_mae.png)
 
@@ -40,8 +41,13 @@ Das CNN senkte den MAE gegenüber dem Trainingsmedian um **16,71 Monate bzw. 51,
 
 ## Parameterstudie
 
-Der Lauf mit Lernrate `0.0003` änderte gegenüber der CNN-Referenz nur die Lernrate. Quellrevision, Datenprüfsumme, Fallzahlen und die protokollierte T4-Umgebung stimmen überein. Der beste Validierungs-MAE lag **1,86 Monate höher** und wurde vier Epochen später erreicht. Die gemessene Laufzeit war rund 51 Sekunden kürzer. Der geplante Einzelvergleich mit Batchgrösse `16` steht aus.
+Beide CNN-Varianten änderten je eine Einstellung gegenüber der Referenz. Quellrevision, Datenprüfsumme, Fallzahlen und die protokollierte T4-Umgebung stimmen für alle vier Läufe überein.
+
+- Mit Lernrate `0.0003` lag der beste Validierungs-MAE **1,86 Monate höher** als bei der CNN-Referenz. Der beste Checkpoint entstand vier Epochen später. Der Lauf dauerte rund 51 Sekunden weniger.
+- Mit Batchgrösse `16` sank der beste Validierungs-MAE um **0,64 Monate** und der RMSE um **1,06 Monate**. Der beste Checkpoint entstand in Epoche 19. Der Lauf dauerte rund 54 Sekunden weniger.
+
+Pro Einstellung liegt ein Lauf mit Seed `42` vor. Die gemessenen Unterschiede beschreiben diese Läufe.
 
 ## Auswahl vor der Testevaluation
 
-Wir vergleichen die Varianten mit `cnn-reference` anhand von Validierungs-MAE, RMSE und Laufzeit auf der T4. Die beste CNN-Variante hat den niedrigsten Validierungs-MAE, bei Gleichstand den niedrigeren RMSE. Bei weiterem Gleichstand gilt die Reihenfolge der Tabelle. Für die abschliessende Testevaluation werden der Median, das gewählte CNN und der ResNet18-Referenzcheckpoint mit ihren Run-IDs versioniert festgeschrieben. [Befehle für Modellwahl und Test](TEST_EVALUATION.md) · [Modellauswahl](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/17)
+Die vorab festgelegte Auswahlregel verwendet den niedrigsten Validierungs-MAE, danach den niedrigeren RMSE und bei weiterem Gleichstand die Reihenfolge im Versuchsplan. Am 10. Dezember 2026 wurde `cnn-batch-size-nw7s2zo4` mit **15,38 Monaten** als bestes CNN festgeschrieben. Die abschliessende Testevaluation vergleicht diesen Checkpoint mit `resnet18-reference-6skqv5yb` und dem Trainingsmedian von 132 Monaten. Die Auswahl enthält Run-IDs, beste Epochen und Checkpoint-Prüfsummen. [Versionierte Modellwahl](../configs/final_selection.json) · [Befehle für Modellwahl und Test](TEST_EVALUATION.md) · [Modellauswahl](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/17)
