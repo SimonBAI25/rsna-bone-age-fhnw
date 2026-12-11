@@ -10,7 +10,7 @@ import torch
 from PIL import Image, ImageDraw
 
 from src.data.audit import LABEL_FILE
-from src.data.comparison_data import image_path, prepare_data, stage_data
+from src.data.comparison_data import MANIFEST_FILE, image_path, prepare_data, stage_data
 from src.data.dataset import get_preprocessing
 
 
@@ -46,6 +46,7 @@ class ComparisonDataTest(unittest.TestCase):
                 data_root = root / "prepared"
                 self.assertEqual(stage_data(parts, data_root), {"train": 2, "validation": 1})
             self.assertEqual((data_root / LABEL_FILE).read_bytes(), labels)
+            self.assertNotIn(b"\r", (data_root / MANIFEST_FILE).read_bytes())
             self.assertFalse((data_root / image_path(19)).exists())
             with Image.open(data_root / image_path(11)) as staged:
                 for name in ("cnn", "resnet18"):

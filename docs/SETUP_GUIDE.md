@@ -105,6 +105,29 @@ code --new-window "$projektOrdner"
 
 Die erwartete Adresse für `origin` ist `https://github.com/SimonBAI25/rsna-bone-age-fhnw.git`.
 
+## Windows mit RTX 4080 und CUDA
+
+Am 10. Dezember 2026 lief das CNN unter Windows mit Python 3.14.6, NVIDIA-Treiber 617.14 und CUDA 13.0. In der vorhandenen Projektumgebung mit bereits installierten Python-Abhängigkeiten wurden die beiden CUDA-Pakete mit uv installiert. Die folgenden Befehle sind für PowerShell im Repository gedacht.
+
+```powershell
+uv pip install --no-cache --link-mode copy --python .venv\Scripts\python.exe --index-url https://download.pytorch.org/whl/cu130 --no-deps "torch==2.14.1+cu130" "torchvision==0.29.1+cu130"
+uv pip check --no-cache --python .venv\Scripts\python.exe
+.\.venv\Scripts\python.exe -c "import torch; print(torch.__version__, torch.cuda.get_device_name(0))"
+```
+
+Bei der ersten Datenbereitstellung die acht Vergleichs-ZIPs im Download-Ordner ablegen. Das Zielverzeichnis muss neu sein. Der Import prüft alle Bild-IDs und SHA-256-Werte. Das Manifest wird mit LF-Zeilenenden geschrieben, damit seine Prüfsumme mit der Colab-Referenz übereinstimmt.
+
+```powershell
+$parts = (Get-ChildItem "$env:USERPROFILE\Downloads\RSNA_Vergleich_0[1-8].zip").FullName
+.\.venv\Scripts\python.exe -m src.data.comparison_data --output-dir data/comparison --parts $parts
+```
+
+Mit den geprüften Daten lässt sich der ergänzende Validierungsversuch ausführen. Jeder Aufruf startet ein neues Training und speichert die Ergebnisse einschliesslich Checkpoint und ZIP unter `runs/`.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.training.experiments --run cnn-augmentation --data-dir data/comparison --results-dir runs --source-revision (git rev-parse HEAD)
+```
+
 ## Windows-Python-Umgebung wiederherstellen
 
 Im Projektordner mit dem verifizierten Python-Launcher die Umgebung anlegen und die Projektpakete installieren.

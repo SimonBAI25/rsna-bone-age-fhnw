@@ -56,7 +56,20 @@ Das Originalarchiv des CNN-Referenzlaufs `cnn-reference-3k2zgnys` enthält alle 
 
 Öffne das [Colab-Vergleichsnotebook](../notebooks/03_colab_vergleich.ipynb) mit T4 GPU. Lade in der Vorbereitung die Projekt-ZIP vom selben GitHub-Stand wie das Notebook. Lade in der Datenzelle die acht Teile `RSNA_Vergleich_01.zip` bis `RSNA_Vergleich_08.zip` gemeinsam hoch. Wähle anschliessend `cnn-augmentation` und sichere das Ergebnis-ZIP nach Abschluss.
 
-Der Lauf ist vorbereitet. Es liegen noch keine GPU-Messwerte für diese Variante vor. Für die bereits ausgeführten Varianten sind die Epochenwerte archiviert. [CNN-Referenz](results/cnn-reference-3k2zgnys-epochs.csv) · [ResNet18](results/resnet18-reference-6skqv5yb-epochs.csv) · [Lernrate](results/cnn-learning-rate-ey0vtolu-epochs.csv) · [Batchgrösse](results/cnn-batch-size-nw7s2zo4-epochs.csv)
+Am 10. Dezember 2026 lief `cnn-augmentation-gaxu1r1n` auf einer RTX 4080 unter Windows. Die 8'827 Trainingsbilder wurden zufällig gedreht (±5°) und in der Helligkeit variiert (Faktor 0,95 bis 1,05). Die 1'892 Validierungsbilder blieben unverändert. Das Training dauerte 426,68 Sekunden. Nach fünf Epochen ohne Verbesserung endete es in Epoche 18.
+
+| CNN mit Batchgrösse 32 | Beste Epoche | Validierungs-MAE (Monate) | Validierungs-RMSE (Monate) |
+| --- | ---: | ---: | ---: |
+| Referenz ohne Augmentation | 15 | 16,02 | 21,47 |
+| Mit Augmentation | 13 | 17,86 | 23,34 |
+
+Aus den ungerundeten Messwerten ergeben sich um 1,83 Monate höhere absolute Fehler im Mittel und ein um 1,87 Monate höherer RMSE. Der erneut geladene Checkpoint aus Epoche 13 reproduzierte beide Werte exakt. Datenmanifest, PyTorch- und torchvision-Versionen stimmen überein. Je Variante liegt ein Lauf vor, auf unterschiedlichen GPUs (T4 und RTX 4080). Daraus lässt sich kein allgemeiner Nachteil der Augmentation ableiten. Der Versuch fand nach der Modellwahl statt und verwendete ausschliesslich Training und Validierung.
+
+![Trainings- und Validierungsverlauf mit Augmentation](figures/cnn_augmentation_learning_curves.png)
+
+[Laufprotokoll](results/cnn-augmentation-gaxu1r1n.json) · [Epochenwerte](results/cnn-augmentation-gaxu1r1n-epochs.csv) · [Windows-Aufruf](SETUP_GUIDE.md#windows-mit-rtx-4080-und-cuda)
+
+ Für die bereits ausgeführten Varianten sind die Epochenwerte archiviert. [CNN-Referenz](results/cnn-reference-3k2zgnys-epochs.csv) · [ResNet18](results/resnet18-reference-6skqv5yb-epochs.csv) · [Lernrate](results/cnn-learning-rate-ey0vtolu-epochs.csv) · [Batchgrösse](results/cnn-batch-size-nw7s2zo4-epochs.csv)
 
 ## Auswahl vor der Testevaluation
 

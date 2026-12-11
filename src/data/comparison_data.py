@@ -132,7 +132,7 @@ def stage_data(parts, destination):
         if seen != set(filenames):
             raise ValueError(f"Comparison data is incomplete. Missing {len(filenames) - len(seen)} images.")
         (staging / LABEL_FILE).write_bytes(labels)
-        (staging / MANIFEST_FILE).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        (staging / MANIFEST_FILE).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
         staging.replace(destination)
     return {split: len(splits[split]) for split in COMPARISON_SPLITS}
 
