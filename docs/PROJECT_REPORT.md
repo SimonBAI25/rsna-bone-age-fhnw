@@ -69,9 +69,20 @@ Die sechs reproduzierbar ausgewählten Röntgenbeispiele zeigen unter anderem ko
 
 ### Bildnachweise und Grad-CAM
 
-Die sechs Fallbeispiele sind für die private Abgabe unter `05_Fehleranalyse/Fallbeispiele.png` vorgesehen. Die [Falltabelle](results/test_residual_examples.csv) enthält die zugehörigen IDs und Fehlerwerte. Der [Reproduktionsweg](ERROR_ANALYSIS.md#reproduktion) beschreibt die Erstellung aus dem Originalarchiv.
+Die sechs Testfälle sind im Notebook tabellarisch ausgewertet. Ihre Bildmontage ist separat in der privaten Projektablage dokumentiert. Die [Falltabelle](results/test_residual_examples.csv) enthält die zugehörigen IDs und Fehlerwerte. Der [Reproduktionsweg](ERROR_ANALYSIS.md#reproduktion) beschreibt die Erstellung aus dem Originalarchiv.
 
-Für die drei CNN-Fälle ist Grad-CAM [4] implementiert. Die Methode gewichtet die Merkmalskarten des letzten CNN-Blocks mit den räumlich gemittelten Gradienten der Altersschätzung. Die Karte zeigt positive Beiträge zu einer höheren Schätzung. Sie erklärt weder die Richtung des Fehlers noch belegt sie eine anatomische Ursache. Eine Auswertung mit dem trainierten Checkpoint steht noch aus.
+Grad-CAM [4] zeigt, welche Bereiche des letzten CNN-Blocks positiv zur Altersschätzung beitragen. Wir verwenden den festgelegten Checkpoint aus Epoche 19 von `cnn-batch-size-nw7s2zo4` und alle vier Validierungsbilder der vorab festgelegten Kurzlaufstichprobe. Die Gradienten der skalaren Prognose werden pro Merkmalskarte räumlich gemittelt. Die gewichteten Karten werden summiert, auf positive Werte begrenzt, auf Bildgrösse interpoliert und pro Aufnahme normiert.
+
+| Validierungs-ID | Label (Monate) | Prognose | Prognose − Label | Beobachtung |
+| --- | ---: | ---: | ---: | --- |
+| 1385 | 36 | 84,8 | +48,8 | Der hellste Bereich liegt über den Fingern. Auch am rechten Bildrand ist eine schwächere Aktivierung sichtbar. |
+| 1389 | 138 | 140,9 | +2,9 | Die Karte betont die Fingeransätze und den Daumenbereich. |
+| 1390 | 156 | 144,8 | −11,2 | Die Aktivierung verteilt sich breit über mehrere Finger und deren Ansätze. |
+| 1391 | 180 | 181,4 | +1,4 | Ein kleiner Bereich am Zeigefingeransatz ist besonders ausgeprägt. |
+
+Bei ID 1385 weicht die Schätzung trotz einer klaren Aktivierung auf der Hand um fast vier Jahre nach oben ab. Eine helle Region ist daher kein Mass für die Genauigkeit. Aktivierungen am Rand geben Anlass, den Einfluss von Markierungen gesondert zu prüfen. Aus den vier Bildern lassen sich weder Ursachen noch eine allgemeine anatomische Strategie ableiten. Wegen der Normierung sind Helligkeiten nur innerhalb eines Bildes vergleichbar.
+
+Die private Moodle-Fassung enthält die Grad-CAM-Grafik und eine Augmentationsvorschau. Die Bild-IDs der [Validierungsstichprobe](../configs/splits/rsna_v2_smoke.json) unterscheiden sich von den sechs Testfällen. [Grad-CAM-Berechnung](../src/evaluation/error_analysis.py)
 
 ## Literatur und Datenquellen
 
@@ -94,5 +105,6 @@ Für die drei CNN-Fälle ist Grad-CAM [4] implementiert. Die Methode gewichtet d
 | Performanceanalyse | [Lernkurven und Testergebnis](#modellvergleich-und-parameterstudie) |
 | Parameterstudie | [Zwei kontrollierte Einzelvergleiche](EXPERIMENTS.md#parameterstudie) |
 | Fehleranalyse | [Residuen, Fälle und Untergruppen](ERROR_ANALYSIS.md) |
+| Explainability | [Grad-CAM auf vier Validierungsbildern](#bildnachweise-und-grad-cam) |
 
 Die erneute Prüfung aus einem frischen CPU-Klon reproduzierte den Datensplit, die Modellwahl und die Tabellen der Fehleranalyse. [Reproduktionsnachweis](REPRODUCIBILITY.md)
