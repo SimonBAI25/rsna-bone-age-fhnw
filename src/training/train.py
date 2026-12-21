@@ -19,7 +19,7 @@ from torch import nn
 
 from src.data.archive import DATASET_VERSION
 from src.data.audit import LABEL_FILE
-from src.data.dataset import MODEL_NAMES, PREPROCESSING_CONFIG, make_loader
+from src.data.dataset import DEFAULT_AUGMENTATION, MODEL_NAMES, PREPROCESSING_CONFIG, make_loader
 from src.data.paths import PROJECT_ROOT, get_data_dir
 from src.data.split import SPLIT_PATH
 from src.evaluation.metrics import regression_metrics
@@ -47,6 +47,8 @@ class TrainingSettings:
     huber_delta_months: float
     early_stopping_patience: int
     augment: bool
+    augmentation_kinds: str = DEFAULT_AUGMENTATION
+    dropout: float = 0.0
 
     def __post_init__(self):
         counts = (self.seed, self.epochs, self.batch_size, self.num_workers, self.early_stopping_patience)
@@ -54,6 +56,8 @@ class TrainingSettings:
             raise ValueError("Seed and counts must be integers, and augment must be a boolean.")
         if min(self.epochs, self.batch_size) < 1 or min(self.num_workers, self.early_stopping_patience) < 0:
             raise ValueError("Epochs and batch size must be positive, workers and patience nonnegative.")
+        if not 0 <= self.dropout < 1:
+            raise ValueError("Dropout must be at least 0 and below 1.")
         if not math.isfinite(self.learning_rate) or self.learning_rate <= 0:
             raise ValueError("Learning rate must be finite and positive.")
         if not math.isfinite(self.weight_decay) or self.weight_decay < 0:
@@ -154,6 +158,7 @@ def train_run(model_name, settings, run_dir, *, smoke=False, data_dir=None, smok
     train_loader = make_loader(
         "train", model_name, batch_size=settings.batch_size, num_workers=settings.num_workers,
         seed=settings.seed, data_dir=data_dir, augment=settings.augment,
+        augmentation_kinds=settings.augmentation_kinds,
         image_ids=smoke_image_ids["train"] if smoke_image_ids is not None else None,
     )
     validation_loader = make_loader(
@@ -161,7 +166,7 @@ def train_run(model_name, settings, run_dir, *, smoke=False, data_dir=None, smok
         seed=settings.seed, data_dir=data_dir,
         image_ids=smoke_image_ids["validation"] if smoke_image_ids is not None else None,
     )
-    model = build_model(model_name).to(device)
+    model = build_model(model_name, dropout=settings.dropout).to(device)
     optimizers = {"adamw": torch.optim.AdamW, "sgd": torch.optim.SGD}
     optimizer = optimizers[settings.optimizer](
         (parameter for parameter in model.parameters() if parameter.requires_grad),

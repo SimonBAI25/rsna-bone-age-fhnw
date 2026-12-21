@@ -9,7 +9,7 @@ RESNET18_WEIGHTS = ResNet18_Weights.IMAGENET1K_V1
 
 
 class BoneAgeCNN(nn.Module):
-    def __init__(self):
+    def __init__(self, *, dropout=0.0):
         super().__init__()
         channels = (1, 16, 32, 64, 128)
         blocks = []
@@ -22,11 +22,12 @@ class BoneAgeCNN(nn.Module):
             ))
         self.features = nn.Sequential(*blocks)
         self.pool = nn.AdaptiveAvgPool2d((2, 2))
+        self.dropout = nn.Dropout(dropout)
         self.head = nn.Linear(channels[-1] * 4, 1)
 
     def forward(self, images):
         features = self.pool(self.features(images)).flatten(1)
-        return self.head(features).squeeze(1)
+        return self.head(self.dropout(features)).squeeze(1)
 
 
 class ResNet18Regressor(nn.Module):
@@ -50,9 +51,11 @@ class ResNet18Regressor(nn.Module):
         return self.head(features).squeeze(1)
 
 
-def build_model(name, *, pretrained=True):
+def build_model(name, *, pretrained=True, dropout=0.0):
     if name == "cnn":
-        return BoneAgeCNN()
+        return BoneAgeCNN(dropout=dropout)
     if name == "resnet18":
+        if dropout:
+            raise ValueError("Dropout is only available for the CNN.")
         return ResNet18Regressor(weights=RESNET18_WEIGHTS if pretrained else None)
     raise ValueError(f"Unknown model {name!r}.")

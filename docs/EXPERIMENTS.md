@@ -71,6 +71,36 @@ Aus den ungerundeten Messwerten ergeben sich um 1,83 Monate höhere absolute Feh
 
  Für die bereits ausgeführten Varianten sind die Epochenwerte archiviert. [CNN-Referenz](results/cnn-reference-3k2zgnys-epochs.csv) · [ResNet18](results/resnet18-reference-6skqv5yb-epochs.csv) · [Lernrate](results/cnn-learning-rate-ey0vtolu-epochs.csv) · [Batchgrösse](results/cnn-batch-size-nw7s2zo4-epochs.csv)
 
+## Ergänzende Versuche mit drei Seeds
+
+Nach der Modellwahl wurden drei weitere Einstellungen jeweils einzeln gegen `cnn-reference` (Lernrate 0,001, Batchgrösse 32) getestet. Verglichen wurde ausschliesslich auf dem Validierungssplit. Modellwahl und Testevaluation bleiben unverändert.
+
+| Lauf | Änderung gegenüber der Referenz |
+| --- | --- |
+| `cnn-dropout` | Dropout 0,3 vor dem linearen Regressionskopf |
+| `cnn-flip` | Horizontales Spiegeln mit Wahrscheinlichkeit 0,5, nur im Training |
+| `cnn-contrast` | Kontrastfaktor zufällig zwischen 0,9 und 1,1, nur im Training |
+
+Damit alle Varianten gleich lang trainieren, liefen sie und die Referenz **20 Epochen ohne Early Stopping**. Um die Streuung durch die zufällige Initialisierung und Bildreihenfolge abzuschätzen, wurde jede Einstellung mit den Seeds **42, 43 und 44** auf einer Tesla T4 in Google Colab trainiert. Der beste Checkpoint wurde wie bisher nach dem Validierungs-MAE gewählt.
+
+| Lauf | Bester Validierungs-MAE, Mittel (Monate) | Standardabweichung | Differenz zur Referenz | MAE der Epochen 16–20, Mittel | Standardabweichung |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Referenz | 16,01 | 0,13 | – | 22,70 | 5,04 |
+| Kontrast ±10 % | 15,69 | 1,17 | −0,32 | 21,55 | 2,71 |
+| Dropout 0,3 | 16,19 | 0,69 | +0,19 | 18,97 | 0,75 |
+| Spiegeln | 17,13 | 0,43 | +1,12 | 21,00 | 2,37 |
+
+![Trainings- und Validierungs-MAE der ergänzenden Versuche für je drei Seeds](figures/ergaenzung_kurven.png)
+
+- Die Referenz lag in allen drei Läufen zwischen 15,87 und 16,13 Monaten und bestätigt den ursprünglichen Lauf `cnn-reference-3k2zgnys` (16,02).
+- Spiegeln erhöhte den besten Validierungs-MAE in allen drei Läufen (16,64 bis 17,42). Eine mögliche Erklärung ist, dass gespiegelte Aufnahmen eine Handseite zeigen, die im Datensatz selten vorkommt. Dies wurde nicht gesondert geprüft.
+- Bei Kontrast und Dropout ist der Unterschied zur Referenz kleiner als die Streuung der eigenen Läufe. Ein Effekt auf den besten Validierungs-MAE lässt sich daraus nicht ableiten.
+- Dropout senkte den mittleren MAE der letzten fünf Epochen von 22,70 auf 18,97 Monate bei deutlich geringerer Streuung. Die Validierungskurven schwankten damit weniger stark.
+
+Drei Seeds pro Einstellung erlauben eine grobe Einschätzung der Streuung, aber keine belastbaren Signifikanzaussagen. [Einzelne Läufe](results/ergaenzung_einzelne_laeufe.csv) · [Zusammenfassung](results/ergaenzung_zusammenfassung.csv) · [Colab-Notebook](../notebooks/05_colab_ergaenzung.ipynb) · [Konfiguration](../configs/experiments.toml)
+
+Reproduktion: `python -m src.training.experiments --run cnn-flip --seed 43 --patience 0 --data-dir DATEN --results-dir ERGEBNISSE`. `--patience 0` schaltet Early Stopping aus.
+
 ## Auswahl vor der Testevaluation
 
 Die vorab festgelegte Auswahlregel verwendet den niedrigsten Validierungs-MAE, danach den niedrigeren RMSE und bei weiterem Gleichstand die Reihenfolge im Versuchsplan. Am 10. Dezember 2026 wurde `cnn-batch-size-nw7s2zo4` mit **15,38 Monaten** als bestes CNN festgeschrieben. Die abschliessende Testevaluation vergleicht diesen Checkpoint mit `resnet18-reference-6skqv5yb` und dem Trainingsmedian von 132 Monaten. Die Auswahl enthält Run-IDs, beste Epochen und Checkpoint-Prüfsummen. [Versionierte Modellwahl](../configs/final_selection.json) · [Befehle für Modellwahl und Test](TEST_EVALUATION.md) · [Modellauswahl](https://github.com/SimonBAI25/rsna-bone-age-fhnw/issues/17)

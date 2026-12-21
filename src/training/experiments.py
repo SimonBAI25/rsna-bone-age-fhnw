@@ -21,11 +21,16 @@ from src.training.train import read_training_settings, train_run
 EXPERIMENT_CONFIG = PROJECT_ROOT / "configs/experiments.toml"
 
 
-def read_experiment(name):
+def read_experiment(name, *, seed=None, patience=None):
     plan = tomllib.loads(EXPERIMENT_CONFIG.read_text(encoding="utf-8"))["runs"]
     run = plan[name].copy()
     model = run.pop("model")
-    return model, replace(read_training_settings(), device="cuda", **run)
+    settings = replace(read_training_settings(), device="cuda", **run)
+    if seed is not None:
+        settings = replace(settings, seed=seed)
+    if patience is not None:
+        settings = replace(settings, early_stopping_patience=patience)
+    return model, settings
 
 
 def plot_curves(epochs, best_epoch, destination):
@@ -42,7 +47,7 @@ def plot_curves(epochs, best_epoch, destination):
     figure.savefig(destination, dpi=150)
 
 
-def run_experiment(name, data_dir, results_dir, source_revision=None):
+def run_experiment(name, data_dir, results_dir, source_revision=None, *, seed=None, patience=None):
     manifest_bytes = (data_dir / MANIFEST_FILE).read_bytes()
     manifest = json.loads(manifest_bytes)
     labels_sha256 = hashlib.sha256((data_dir / LABEL_FILE).read_bytes()).hexdigest()
@@ -53,9 +58,9 @@ def run_experiment(name, data_dir, results_dir, source_revision=None):
         or manifest["labels_sha256"] != labels_sha256
     ):
         raise ValueError("The staged comparison data uses a different dataset, split, geometry or labels.")
-    model, settings = read_experiment(name)
+    model, settings = read_experiment(name, seed=seed, patience=patience)
     results_dir.mkdir(parents=True, exist_ok=True)
-    run_dir = Path(mkdtemp(prefix=f"{name}-", dir=results_dir))
+    run_dir = Path(mkdtemp(prefix=f"{name}-seed{settings.seed}-", dir=results_dir))
     run_files = run_dir / "training"
     archive_path = run_dir.with_suffix(".zip")
     record = {
@@ -114,8 +119,10 @@ def main():
     parser.add_argument("--data-dir", required=True, type=Path)
     parser.add_argument("--results-dir", required=True, type=Path)
     parser.add_argument("--source-revision")
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--patience", type=int, help="0 trains all epochs without early stopping")
     args = parser.parse_args()
-    run_experiment(args.run, args.data_dir, args.results_dir, args.source_revision)
+    run_experiment(args.run, args.data_dir, args.results_dir, args.source_revision, seed=args.seed, patience=args.patience)
 
 
 if __name__ == "__main__":
