@@ -18,12 +18,16 @@ from src.data.split import SEED, SPLIT_NAMES, load_split_ids
 
 PREPROCESSING_CONFIG = PROJECT_ROOT / "configs/image_preprocessing.toml"
 MODEL_NAMES = ("cnn", "resnet18")
+AUGMENTATION_KINDS = ("rotation", "brightness", "flip", "contrast")
+DEFAULT_AUGMENTATION = "rotation+brightness"
 
 
 @dataclass(frozen=True)
 class TrainAugmentation:
     rotation_degrees: float
     brightness_delta: float
+    contrast_delta: float = 0.0
+    flip_probability: float = 0.0
 
     def __post_init__(self):
         if not 0 <= self.rotation_degrees <= 180 or not 0 <= self.brightness_delta <= 1:
@@ -31,7 +35,18 @@ class TrainAugmentation:
 
     def sample(self, generator=None):
         rotation, brightness = torch.rand(2, device="cpu", generator=generator).mul(2).sub(1).tolist()
-        return rotation * self.rotation_degrees, 1 + brightness * self.brightness_delta
+        # Extra draws only for active extras, so rotation+brightness keeps its original random sequence.
+        contrast, flip = 1.0, False
+        if self.contrast_delta:
+            contrast = 1 + (torch.rand(1, generator=generator).item() * 2 - 1) * self.contrast_delta
+        if self.flip_probability:
+            flip = torch.rand(1, generator=generator).item() < self.flip_probability
+        return {
+            "angle": rotation * self.rotation_degrees,
+            "brightness": 1 + brightness * self.brightness_delta,
+            "contrast": contrast,
+            "flip": flip,
+        }
 
 
 @dataclass(frozen=True)
@@ -53,9 +68,11 @@ class ImagePreprocessing:
     def resize_grayscale(self, image):
         return self._resize_long_edge(image.convert("L"))
 
-    def transform(self, image, *, angle=0.0, brightness=1.0):
+    def transform(self, image, *, angle=0.0, brightness=1.0, contrast=1.0, flip=False):
         """Apply explicit parameters with the same geometry as the random training path."""
         image = self.resize_grayscale(image)
+        if flip:
+            image = F.hflip(image)
         if angle:
             image = F.rotate(
                 image, angle, interpolation=InterpolationMode.BILINEAR, expand=True, fill=self.padding_value
@@ -63,6 +80,8 @@ class ImagePreprocessing:
             image = self._resize_long_edge(image)
         if brightness != 1:
             image = F.adjust_brightness(image, brightness)
+        if contrast != 1:
+            image = F.adjust_contrast(image, contrast)
         horizontal = self.size - image.width
         vertical = self.size - image.height
         image = F.pad(
@@ -77,11 +96,13 @@ class ImagePreprocessing:
     def __call__(self, image, *, generator=None):
         if self.augmentation is None:
             return self.transform(image)
-        angle, brightness = self.augmentation.sample(generator)
-        return self.transform(image, angle=angle, brightness=brightness)
+        return self.transform(image, **self.augmentation.sample(generator))
 
 
-def get_preprocessing(model, *, training=False, augment=None):
+def get_preprocessing(model, *, training=False, augment=None, augmentation_kinds=DEFAULT_AUGMENTATION):
+    kinds = set(augmentation_kinds.split("+"))
+    if not kinds <= set(AUGMENTATION_KINDS):
+        raise ValueError(f"Unknown augmentation {augmentation_kinds!r}. Combine {AUGMENTATION_KINDS} with '+'.")
     if model not in MODEL_NAMES:
         raise ValueError(f"Unknown preprocessing model {model!r}. Use one of {MODEL_NAMES}.")
     with PREPROCESSING_CONFIG.open("rb") as source:
@@ -92,8 +113,10 @@ def get_preprocessing(model, *, training=False, augment=None):
     augmentation = None
     if training and enabled:
         augmentation = TrainAugmentation(
-            rotation_degrees=augmentation_config["rotation_degrees"],
-            brightness_delta=augmentation_config["brightness_delta"],
+            rotation_degrees=augmentation_config["rotation_degrees"] if "rotation" in kinds else 0.0,
+            brightness_delta=augmentation_config["brightness_delta"] if "brightness" in kinds else 0.0,
+            contrast_delta=augmentation_config["contrast_delta"] if "contrast" in kinds else 0.0,
+            flip_probability=augmentation_config["flip_probability"] if "flip" in kinds else 0.0,
         )
     preprocessing = ImagePreprocessing(
         size=geometry["size"],
@@ -118,10 +141,12 @@ def get_preprocessing(model, *, training=False, augment=None):
 class BoneAgeDataset(Dataset):
     """Return a float image tensor, age in months and the original image ID."""
 
-    def __init__(self, split, model, *, data_dir=None, augment=None, seed=SEED, image_ids=None):
+    def __init__(self, split, model, *, data_dir=None, augment=None, seed=SEED, image_ids=None,
+                 augmentation_kinds=DEFAULT_AUGMENTATION):
         if split not in SPLIT_NAMES:
             raise ValueError(f"Unknown split {split!r}. Use one of {SPLIT_NAMES}.")
-        self.preprocess = get_preprocessing(model, training=split == "train", augment=augment)
+        self.preprocess = get_preprocessing(model, training=split == "train", augment=augment,
+                                            augmentation_kinds=augmentation_kinds)
         self.seed = seed
         self.augmentation_generator = None
         split_ids = load_split_ids()[split]
@@ -157,8 +182,10 @@ class BoneAgeDataset(Dataset):
         return tensor, age, image_id
 
 
-def make_loader(split, model, *, batch_size=32, num_workers=0, seed=SEED, data_dir=None, augment=None, image_ids=None):
-    dataset = BoneAgeDataset(split, model, data_dir=data_dir, augment=augment, seed=seed, image_ids=image_ids)
+def make_loader(split, model, *, batch_size=32, num_workers=0, seed=SEED, data_dir=None, augment=None, image_ids=None,
+                augmentation_kinds=DEFAULT_AUGMENTATION):
+    dataset = BoneAgeDataset(split, model, data_dir=data_dir, augment=augment, seed=seed, image_ids=image_ids,
+                             augmentation_kinds=augmentation_kinds)
     generator = torch.Generator().manual_seed(seed)
     return DataLoader(
         dataset,

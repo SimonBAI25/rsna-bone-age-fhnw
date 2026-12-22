@@ -15,3 +15,27 @@ batch_size = 16
 [runs.cnn-augmentation]
 model = "cnn"
 augment = true
+
+[runs.cnn-rotation]
+model = "cnn"
+augment = true
+augmentation_kinds = "rotation"
+
+[runs.cnn-brightness]
+model = "cnn"
+augment = true
+augmentation_kinds = "brightness"
+
+[runs.cnn-dropout]
+model = "cnn"
+dropout = 0.3
+
+[runs.cnn-flip]
+model = "cnn"
+augment = true
+augmentation_kinds = "flip"
+
+[runs.cnn-contrast]
+model = "cnn"
+augment = true
+augmentation_kinds = "contrast"

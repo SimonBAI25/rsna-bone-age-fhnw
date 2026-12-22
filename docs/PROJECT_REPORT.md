@@ -51,6 +51,21 @@ Beim gewählten CNN sank der Trainings-MAE bis Epoche 20 leicht weiter, während
 
 Das Originalarchiv des CNN-Referenzlaufs `cnn-reference-3k2zgnys` enthält alle 20 Trainings- und Validierungsepochen. Das Laufprotokoll und die SHA-256-Prüfsumme des Checkpoints stimmen mit der archivierten Referenz überein. [Epochenprotokoll](results/cnn-reference-3k2zgnys-epochs.csv) · [Lernkurven der CNN-Referenz](figures/cnn_reference_learning_curves.png)
 
+### Ergänzende Versuche mit drei Seeds
+
+Nach der Modellwahl prüften wir drei weitere Einstellungen einzeln gegenüber der CNN-Referenz mit Batchgrösse 32: Dropout von 0,3 vor dem Regressionskopf, horizontales Spiegeln mit Wahrscheinlichkeit 0,5 und einen Kontrastfaktor zwischen 0,9 und 1,1. Spiegeln und Kontrast wirkten nur im Training. Damit alle Varianten gleich lang trainierten, liefen sie 20 Epochen ohne Early Stopping. Jede Einstellung wurde mit den Seeds 42, 43 und 44 auf einer Tesla T4 trainiert und ausschliesslich auf der Validierung verglichen. [Versuchsdetails](EXPERIMENTS.md#ergänzende-versuche-mit-drei-seeds) · [Einzelne Läufe](results/ergaenzung_einzelne_laeufe.csv)
+
+| Variante | Bester Validierungs-MAE, Mittel ± SD | MAE der Epochen 16–20, Mittel ± SD |
+| --- | ---: | ---: |
+| CNN-Referenz | 16,01 ± 0,13 | 22,70 ± 5,04 |
+| Kontrast ±10 % | 15,69 ± 1,17 | 21,55 ± 2,71 |
+| Dropout 0,3 | 16,19 ± 0,69 | **18,97 ± 0,75** |
+| Spiegeln | 17,13 ± 0,43 | 21,00 ± 2,37 |
+
+Die Referenz bestätigte den ursprünglichen Lauf mit 16,02 Monaten. Spiegeln erhöhte den besten Validierungs-MAE in allen drei Läufen. Bei Kontrast und Dropout war der Unterschied zur Referenz kleiner als die Streuung zwischen den Seeds. Dropout senkte jedoch den mittleren MAE der letzten fünf Epochen um 3,73 Monate, und die Validierungskurven schwankten deutlich weniger. Drei Seeds erlauben eine grobe Einschätzung der Streuung, aber keine Signifikanzaussage. Modellwahl und Testauswertung blieben unverändert.
+
+![Trainings- und Validierungs-MAE der ergänzenden Versuche für je drei Seeds](figures/ergaenzung_kurven.png)
+
 ### Abschliessender Test
 
 | Modell | Testbilder | MAE (Monate) | RMSE (Monate) |
@@ -103,7 +118,7 @@ Die private Moodle-Fassung enthält die Grad-CAM-Grafik und eine Augmentationsvo
 | Bestehendes Modell | [ResNet18 und ImageNet-Gewichte](MODELS_AND_TRAINING.md#vortrainiertes-resnet18) |
 | Eigenes Modell-Design | [CNN-Blöcke und Tensorformen](MODELS_AND_TRAINING.md#eigenes-cnn) |
 | Performanceanalyse | [Lernkurven und Testergebnis](#modellvergleich-und-parameterstudie) |
-| Parameterstudie | [Zwei kontrollierte Einzelvergleiche](EXPERIMENTS.md#parameterstudie) |
+| Parameterstudie | [Zwei kontrollierte Einzelvergleiche](EXPERIMENTS.md#parameterstudie) · [Ergänzende Versuche mit drei Seeds](#ergänzende-versuche-mit-drei-seeds) |
 | Fehleranalyse | [Residuen, Fälle und Untergruppen](ERROR_ANALYSIS.md) |
 | Explainability | [Grad-CAM auf vier Validierungsbildern](#bildnachweise-und-grad-cam) |
 

@@ -7,6 +7,8 @@ padding_value = 0
 enabled = false
 rotation_degrees = 5.0
 brightness_delta = 0.05
+contrast_delta = 0.1
+flip_probability = 0.5
 
 [cnn]
 channels = 1

@@ -1,0 +1,5 @@
+Versuch,Läufe,bester_MAE,Streuung_bester,Differenz zur Referenz,MAE_letzte_5,Streuung_letzte_5
+Kontrast ±10 %,3,15.69,1.17,-0.32,21.55,2.71
+Referenz,3,16.01,0.13,0.0,22.7,5.04
+"Dropout 0,3",3,16.19,0.69,0.19,18.97,0.75
+Spiegeln,3,17.13,0.43,1.12,21.0,2.37
